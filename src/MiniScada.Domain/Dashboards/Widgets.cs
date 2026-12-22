@@ -19,7 +19,7 @@ public abstract record WidgetConfig
 {
     public Guid Id { get; init; } = Guid.NewGuid();
     public string Title { get; init; } = "";
-    public string Color { get; init; } = "#3b82f6";
+    public string Color { get; init; } = "#338ced";
 
     /// <summary>Nulo enquanto o widget recém-solto na tela ainda não foi configurado.</summary>
     public Guid? TagId { get; init; }
@@ -75,8 +75,8 @@ public sealed record StatusLedWidget : WidgetConfig
 {
     public string OnText { get; init; } = "Ligado";
     public string OffText { get; init; } = "Parado";
-    public string OnColor { get; init; } = "#22c55e";
-    public string OffColor { get; init; } = "#6b7280";
+    public string OnColor { get; init; } = "#0aac23";
+    public string OffColor { get; init; } = "#6f7a80";
 
     public override string? CheckTag(TagConfig tag) =>
         tag.DataType is TagDataType.Bool ? null : "O sinaleiro precisa de uma tag Bool (coil ou bit de registrador).";

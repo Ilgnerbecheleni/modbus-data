@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+@import '@fontsource/ibm-plex-sans/latin-400.css';
+@import '@fontsource/ibm-plex-sans/latin-500.css';
+@import '@fontsource/ibm-plex-sans/latin-600.css';
+@import '@fontsource/ibm-plex-mono/latin-400.css';
+@import '@fontsource/ibm-plex-mono/latin-500.css';
+@import 'gridstack/dist/gridstack.min.css';
+
+/* Superfícies neutras de propósito: em um supervisório, cor forte deve significar algo. */
+:root {
+  color-scheme: dark;
+  --bg: #0f1213; --panel: #171b1d; --raised: #20262a; --line: #2a3135;
+  --ink: #edf0f1; --ink2: #a6b0b5; --ink3: #7b878d;
+  --accent: #2bb8a3; --on-accent: #04211d; --edit: #e0a526;
+  --good: #0aac23; --warn: #fbb315; --crit: #dc3c3d; --crit-ink: #ff8a88;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #eaedee; --panel: #ffffff; --raised: #f1f4f4; --line: #d5dbdd;
+  --ink: #14191b; --ink2: #4b575c; --ink3: #69757a;
+  --accent: #077a6b; --on-accent: #ffffff; --edit: #9a6a00;
+  --good: #0a8f1f; --warn: #b47700; --crit: #c92f30; --crit-ink: #b3201f;
+}
+@theme inline {
+  --font-sans: 'IBM Plex Sans', 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', Consolas, monospace;
+  --color-bg: var(--bg); --color-panel: var(--panel); --color-raised: var(--raised); --color-line: var(--line);
+  --color-ink: var(--ink); --color-ink2: var(--ink2); --color-ink3: var(--ink3);
+  --color-accent: var(--accent); --color-on-accent: var(--on-accent); --color-edit: var(--edit);
+  --color-good: var(--good); --color-warn: var(--warn); --color-crit: var(--crit); --color-crit-ink: var(--crit-ink);
+}
+@layer base {
+  html, body, #root { height: 100%; }
+  body { @apply bg-bg text-ink font-sans text-sm antialiased; overflow: hidden; user-select: none; }
+  button:not(:disabled), [role='button'], select { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  * { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+}
+@utility field {
+  @apply h-9 w-full rounded-md border border-line bg-bg px-2.5 text-ink outline-none placeholder:text-ink3 focus:border-accent disabled:opacity-50;
+}
+input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--crit); }
+
+/* Grade */
+.grid-stack-item-content { overflow: visible !important; }
+.editing .grid-stack {
+  background-image: radial-gradient(var(--line) 1.2px, transparent 1.2px);
+  background-size: calc(100% / 12) 80px;
+  border-radius: 12px;
+}
+.editing .grid-stack-item { cursor: grab; }
+.editing .grid-stack-item .widget-body { pointer-events: none; }
+.grid-stack-placeholder > .placeholder-content { background: color-mix(in srgb, var(--edit) 14%, transparent) !important; border: 1px dashed var(--edit) !important; border-radius: 12px; }
+.palette-ghost { z-index: 1000; opacity: 0.9; }
+
+.widget { container-type: size; }
+@container (max-width: 150px) { .wide-only { display: none; } }
+.widget-value { font-size: clamp(1.25rem, min(34cqh, 15cqw), 4.5rem); line-height: 1; }
+
+@keyframes alarm { 50% { box-shadow: 0 0 0 3px color-mix(in srgb, var(--crit) 45%, transparent); } }
+.alarm { border-color: var(--crit); animation: alarm 1.4s ease-in-out infinite; }
+@keyframes enter { from { opacity: 0; transform: translateY(6px); } }
+.enter { animation: enter 160ms ease-out; }
+@media (prefers-reduced-motion: reduce) { .alarm, .enter { animation: none; } }
+
+input[type='range'] { accent-color: var(--slider, var(--accent)); }

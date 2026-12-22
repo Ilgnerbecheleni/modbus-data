@@ -1,4 +1,4 @@
-# Mini-Supervisório Modbus TCP: arquitetura (Etapa 1)
+# Arquitetura
 
 ## Camadas
 
@@ -13,35 +13,38 @@ Desktop ──► Infrastructure ──► Application ──► Domain
 | Projeto | Responsabilidade | Pacotes NuGet |
 |---|---|---|
 | `MiniScada.Domain` | Modelos e regras: escala, limites, combinações válidas no Modbus | nenhum |
-| `MiniScada.Application` | Contratos JSON; a partir da Etapa 2, interfaces como `IDataRepository` | System.Text.Json, Logging.Abstractions |
-| `MiniScada.Infrastructure` | Implementações: repositórios (Etapa 2) e motor Modbus (Etapa 3) | FluentModbus, Dapper, Sqlite, SqlClient, MySqlConnector, Npgsql, ProtectedData |
-| `MiniScada.Desktop` | Janela, WebView2 e montagem das dependências (Etapa 4) | WebView2, Hosting |
-| `MiniScada.Tests` | Testes das regras e dos contratos | xunit |
+| `MiniScada.Application` | Casos de uso, motor de leitura, contratos JSON e as interfaces que a Infrastructure implementa | nenhum |
+| `MiniScada.Infrastructure` | FluentModbus, bancos de dados, arquivo do projeto e CLP simulado | FluentModbus, Dapper, Sqlite, SqlClient, MySqlConnector, Npgsql, ProtectedData |
+| `MiniScada.Desktop` | Janela, WebView2 e montagem das dependências | WebView2 |
+| `MiniScada.Tests` | Regras, contratos, bancos e motor contra um servidor Modbus real | xunit |
 
-As versões ficam em `Directory.Packages.props`.
+As versões ficam em `Directory.Packages.props`, e a versão do .NET em `Directory.Build.props`.
 
-## Estrutura de pastas
+## Onde encontrar cada coisa
 
-```
-MiniScada/
-├─ MiniScada.sln
-├─ Directory.Build.props          versão do .NET e regras de compilação
-├─ Directory.Packages.props       versões dos pacotes
-├─ src/
-│  ├─ MiniScada.Domain/
-│  │  ├─ Common/ValidationError.cs
-│  │  ├─ Tags/                    TagConfig e enums
-│  │  ├─ Modbus/                  ModbusValue, ModbusConnectionConfig
-│  │  ├─ Storage/                 DbConfig, HistorianConfig
-│  │  └─ Dashboards/              DashboardLayout e os 7 widgets
-│  ├─ MiniScada.Application/
-│  │  ├─ Contracts/               envelopes, nomes e payloads das mensagens
-│  │  └─ Serialization/           ScadaJson (regras únicas de JSON)
-│  ├─ MiniScada.Infrastructure/   Etapa 2: Persistence/   Etapa 3: Modbus/
-│  └─ MiniScada.Desktop/          Etapa 4: host e ponte   Etapa 5: wwwroot/
-├─ frontend/src/bridge/contracts.ts   os mesmos contratos em TypeScript
-└─ tests/MiniScada.Tests/
-```
+| Assunto | Arquivo |
+|---|---|
+| Cadastro e escala de uma tag | `Domain/Tags/TagConfig.cs` |
+| Os 7 widgets | `Domain/Dashboards/Widgets.cs` e `frontend/src/widgets/WidgetView.tsx` |
+| Leitura, escrita, pulso e reconexão | `Application/Modbus/ModbusEngine.cs` |
+| Prioridade da escrita (`SemaphoreSlim`) | `Application/Modbus/PriorityGate.cs` |
+| Float32, Int32 e troca de bytes | `Application/Modbus/RegisterCodec.cs` |
+| Interface do banco | `Application/Persistence/IDataRepository.cs` |
+| Intervalo e deadband | `Application/Persistence/RecordingFilter.cs` |
+| Fila de gravação | `Application/Services/HistorianService.cs` |
+| Implementações dos bancos | `Infrastructure/Persistence/` |
+| Roteador de mensagens | `Application/Services/BridgeRouter.cs` |
+| Janela e WebView2 | `Desktop/MainForm.cs` |
+| Montagem das dependências | `Desktop/Program.cs` |
+| Arrastar e soltar | `frontend/src/dashboards/DashboardGrid.tsx` |
+
+## O caminho de um comando
+
+1. O operador clica, e `WidgetView.tsx` pede confirmação se o widget exigir.
+2. `bridge.ts` envia o JSON; `MainForm` recebe e repassa ao `BridgeRouter`.
+3. `ModbusEngine` confere permissão, limites e tipo, e pede a vez no `PriorityGate`.
+4. `FluentModbusTransport` escreve no CLP.
+5. O resultado vai para a auditoria e volta para a tela, e uma nova leitura mostra o valor real.
 
 ## Mensagens entre a tela e o C#
 
@@ -71,8 +74,10 @@ Há três envelopes. O `id` criado pela tela volta na resposta, o que permite us
 | `dashboard.save`, `dashboard.delete` | Criar, renomear, editar e excluir telas |
 | `db.save`, `db.test`, `db.pickSqliteFile` | Banco e teste de conexão |
 | `historian.save` | Liga a gravação e escolhe intervalo ou deadband |
+| `audit.list` | Últimos comandos enviados |
+| `demo.load` | Carrega a caldeira de exemplo em um projeto vazio |
 
-Eventos: `tag.values`, `connection.status` e `log.entry`.
+Eventos: `tag.values`, `connection.status`, `historian.status` e `log.entry`.
 
 ## Decisões que afetam a operação
 
@@ -84,6 +89,11 @@ Eventos: `tag.values`, `connection.status` e `log.entry`.
 6. **A senha do banco não vai para a tela** (que recebe apenas `hasPassword`) nem aparece em log.
 7. **Leitura antiga não se passa por atual.** Se a conexão cai, o valor vira `stale` e mantém o horário original.
 8. **FluentModbus em vez de NModbus**: seus métodos assíncronos aceitam `CancellationToken`, o que ajuda no timeout e na parada do polling.
+9. **Sem conexão, o comando é recusado na hora.** Guardá-lo para depois acionaria o equipamento em um momento inesperado.
+10. **Escrita sem confirmação conta como falha**, com o aviso de conferir o estado real: o CLP pode ter recebido o comando.
+11. **A chave mostra o valor lido do CLP**, não o clique. Ela só muda de posição quando a leitura confirma.
+12. **A auditoria é gravada sempre**, mesmo com o histórico desligado.
+13. **Banco fora do ar não para o supervisório.** Os registros esperam na memória (até 50 mil leituras) e são gravados quando ele volta. Se o programa fechar antes disso, eles se perdem.
 
 ## C# para quem vem do TypeScript
 
@@ -99,13 +109,4 @@ Eventos: `tag.values`, `connection.status` e `log.entry`.
 
 A diferença principal: os tipos do TypeScript somem ao compilar, e os do C# continuam existindo em execução. Por isso um JSON com `"value": "10"` é recusado na leitura, sem precisar de uma biblioteca como o Zod.
 
-Boa ordem de leitura: `TagConfig.cs`, `Widgets.cs`, `ScadaJson.cs` e, por fim, `contracts.ts`.
-
-## Compilar
-
-Com o SDK do .NET 10 instalado, na pasta da solução:
-
-```
-dotnet build
-dotnet test
-```
+Boa ordem de leitura: `TagConfig.cs`, `IDataRepository.cs`, `Program.cs`, `BridgeRouter.cs` e, por fim, `ModbusEngine.cs`.

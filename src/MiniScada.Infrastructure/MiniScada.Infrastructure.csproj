@@ -1,5 +1,4 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <!-- Etapa 2: pasta Persistence. Etapa 3: pasta Modbus. -->
   <PropertyGroup>
     <TargetFramework>$(ScadaTargetFramework)</TargetFramework>
   </PropertyGroup>

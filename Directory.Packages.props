@@ -10,7 +10,7 @@
     <PackageVersion Include="Microsoft.Data.SqlClient" Version="7.1.2" />
     <PackageVersion Include="MySqlConnector" Version="3.0.0" />
     <PackageVersion Include="Npgsql" Version="10.0.4" />
-    <!-- DPAPI: cifra a senha do banco externo no disco (Etapa 4). -->
+    <!-- DPAPI: cifra a senha do banco externo no disco. -->
     <PackageVersion Include="System.Security.Cryptography.ProtectedData" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Label="Desktop">

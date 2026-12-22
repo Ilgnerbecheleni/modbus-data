@@ -25,26 +25,26 @@ public static class DemoProject
         [
             new GaugeWidget
             {
-                Title = "Temperatura", TagId = temperature.Id, Position = new(0, 0, 3, 4), Min = 0, Max = 200, Color = "#f97316",
-                Bands = [new(0, 120, "#22c55e"), new(120, 160, "#eab308"), new(160, 200, "#ef4444")], Alarm = new(null, 160),
+                Title = "Temperatura", TagId = temperature.Id, Position = new(0, 0, 3, 3), Min = 0, Max = 200, Color = "#e76624",
+                Bands = [new(0, 120, "#0aac23"), new(120, 160, "#fbb315"), new(160, 200, "#dc3c3d")], Alarm = new(null, 160),
             },
             new GaugeWidget
             {
-                Title = "Pressão", TagId = pressure.Id, Position = new(3, 0, 3, 4), Min = 0, Max = 12, Color = "#38bdf8",
-                Bands = [new(0, 8, "#22c55e"), new(8, 10, "#eab308"), new(10, 12, "#ef4444")], Alarm = new(null, 10),
+                Title = "Pressão", TagId = pressure.Id, Position = new(3, 0, 3, 3), Min = 0, Max = 12, Color = "#338ced",
+                Bands = [new(0, 8, "#0aac23"), new(8, 10, "#fbb315"), new(10, 12, "#dc3c3d")], Alarm = new(null, 10),
             },
-            new TrendWidget { Title = "Temperatura", TagId = temperature.Id, Position = new(6, 0, 6, 4), Color = "#f97316", MaxPoints = 240 },
-            new NumericCardWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 4, 3, 2), Color = "#38bdf8", Alarm = new(20, 90) },
-            new NumericCardWidget { Title = "Corrente do motor", TagId = current.Id, Position = new(3, 4, 3, 2), Color = "#a78bfa", Alarm = new(null, 18) },
-            new TrendWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(6, 4, 6, 3), Color = "#38bdf8", MaxPoints = 240, Alarm = new(20, 90) },
-            new StatusLedWidget { Title = "Bomba", TagId = running.Id, Position = new(0, 6, 3, 2), OnText = "Em marcha", OffText = "Parada" },
-            new StatusLedWidget { Title = "Nível baixo", TagId = lowLevel.Id, Position = new(3, 6, 3, 2), OnText = "Nível baixo", OffText = "Normal", OnColor = "#ef4444", OffColor = "#22c55e" },
-            new NumericCardWidget { Title = "Volume produzido", TagId = total.Id, Position = new(6, 7, 3, 2), Color = "#34d399" },
-            new CommandButtonWidget { Title = "Zerar totalizador", TagId = reset.Id, Position = new(9, 7, 3, 2), Color = "#f59e0b", RequireConfirmation = true },
-            new ToggleSwitchWidget { Title = "Bomba", TagId = pump.Id, Position = new(0, 8, 3, 2), Color = "#22c55e" },
-            new ToggleSwitchWidget { Title = "Queimador", TagId = burner.Id, Position = new(3, 8, 3, 2), Color = "#f97316", RequireConfirmation = true },
-            new SetpointWidget { Title = "Setpoint de temperatura", TagId = setpoint.Id, Position = new(6, 9, 3, 2), Color = "#f97316", Min = 40, Max = 180, Step = 0.5, RequireConfirmation = true },
-            new SetpointWidget { Title = "Velocidade da bomba", TagId = speed.Id, Position = new(9, 9, 3, 2), Color = "#38bdf8", Input = SetpointInput.Slider, Min = 0, Max = 100, Step = 1 },
+            new TrendWidget { Title = "Temperatura", TagId = temperature.Id, Position = new(6, 0, 6, 3), Color = "#e76624", MaxPoints = 240 },
+            new NumericCardWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 3, 3, 2), Color = "#338ced", Alarm = new(20, 90) },
+            new NumericCardWidget { Title = "Corrente do motor", TagId = current.Id, Position = new(3, 3, 3, 2), Color = "#9887ef", Alarm = new(null, 18) },
+            new TrendWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 7, 9, 2), Color = "#338ced", MaxPoints = 240, Alarm = new(20, 90) },
+            new StatusLedWidget { Title = "Bomba", TagId = running.Id, Position = new(8, 3, 2, 2), OnText = "Em marcha", OffText = "Parada" },
+            new StatusLedWidget { Title = "Nível baixo", TagId = lowLevel.Id, Position = new(10, 3, 2, 2), OnText = "Baixo", OffText = "Normal", OnColor = "#dc3c3d", OffColor = "#0aac23" },
+            new NumericCardWidget { Title = "Volume produzido", TagId = total.Id, Position = new(6, 3, 2, 2), Color = "#00a888" },
+            new CommandButtonWidget { Title = "Zerar totalizador", TagId = reset.Id, Position = new(9, 7, 3, 2), Color = "#d28e05", RequireConfirmation = true },
+            new ToggleSwitchWidget { Title = "Bomba", TagId = pump.Id, Position = new(0, 5, 3, 2), Color = "#0aac23" },
+            new ToggleSwitchWidget { Title = "Queimador", TagId = burner.Id, Position = new(3, 5, 3, 2), Color = "#e76624", RequireConfirmation = true },
+            new SetpointWidget { Title = "Setpoint de temperatura", TagId = setpoint.Id, Position = new(6, 5, 3, 2), Color = "#e76624", Min = 40, Max = 180, Step = 0.5, RequireConfirmation = true },
+            new SetpointWidget { Title = "Velocidade da bomba", TagId = speed.Id, Position = new(9, 5, 3, 2), Color = "#338ced", Input = SetpointInput.Slider, Min = 0, Max = 100, Step = 1 },
         ];
 
         return (

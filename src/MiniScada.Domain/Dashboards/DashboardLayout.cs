@@ -29,18 +29,19 @@ public sealed record DashboardLayout
         foreach (var widget in Widgets)
         {
             var field = $"Widgets[{widget.Id}]";
+            var name = widget.Title.Length > 0 ? $"Widget \"{widget.Title}\"" : "Widget sem título";
             if (!ids.Add(widget.Id)) errors.Add(new(field, "Widget duplicado."));
 
             var (x, y, w, h) = widget.Position;
             if (x < 0 || y < 0 || w < 1 || h < 1 || x + w > Columns)
-                errors.Add(new(field, "O widget está fora da grade."));
+                errors.Add(new(field, $"{name}: está fora da grade."));
 
-            errors.AddRange(widget.CheckOptions().Select(message => new ValidationError(field, message)));
+            errors.AddRange(widget.CheckOptions().Select(message => new ValidationError(field, $"{name}: {message}")));
 
             if (widget.TagId is not { } tagId) continue;
             // Tag excluída não impede salvar a tela: o widget aparece como "sem tag".
             if (tags.TryGetValue(tagId, out var tag) && widget.CheckTag(tag) is { } problem)
-                errors.Add(new(field, problem));
+                errors.Add(new(field, $"{name}: {problem}"));
         }
         return errors;
     }

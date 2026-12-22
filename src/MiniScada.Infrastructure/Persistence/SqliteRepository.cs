@@ -7,7 +7,7 @@ namespace MiniScada.Infrastructure.Persistence;
 /// <summary>Histórico em um arquivo local.</summary>
 /// <remarks>
 /// O SQLite não tem E/S assíncrona: os métodos Async rodam na thread de quem chama.
-/// Na Etapa 3 a gravação fica em uma tarefa própria, para não atrasar o polling.
+/// Por isso o HistorianService grava em uma tarefa própria, sem atrasar o polling.
 /// </remarks>
 public sealed class SqliteRepository(string filePath) : SqlRepository(new SqliteDialect(filePath))
 {

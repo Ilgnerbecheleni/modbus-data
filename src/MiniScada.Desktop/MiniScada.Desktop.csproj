@@ -3,6 +3,8 @@
     <OutputType>WinExe</OutputType>
     <TargetFramework>$(ScadaTargetFramework)-windows</TargetFramework>
     <UseWindowsForms>true</UseWindowsForms>
+    <AssemblyName>MiniScada</AssemblyName>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
     <!-- Permite compilar em CI Linux; executar continua exigindo Windows. -->
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
   </PropertyGroup>
@@ -10,6 +12,11 @@
     <ProjectReference Include="..\MiniScada.Infrastructure\MiniScada.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" />
   </ItemGroup>
+  <!-- Interface já compilada (npm run build na pasta frontend). Vai junto com o executável. -->
+  <ItemGroup>
+    <Content Include="wwwroot\**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- O pacote do WebView2 referencia também o controle WPF, que não usamos e que gera aviso de conflito. -->
   <Target Name="RemoveWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">
     <ItemGroup>
