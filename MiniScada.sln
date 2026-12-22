@@ -1,0 +1,57 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{AFD5B1FE-585D-4D6E-9567-B2A565068ED3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniScada.Application", "src\MiniScada.Application\MiniScada.Application.csproj", "{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniScada.Domain", "src\MiniScada.Domain\MiniScada.Domain.csproj", "{01399975-D81B-4124-A078-F832EBA46196}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniScada.Infrastructure", "src\MiniScada.Infrastructure\MiniScada.Infrastructure.csproj", "{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{0498775E-633B-4B86-8A43-229028BF6793}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniScada.Tests", "tests\MiniScada.Tests\MiniScada.Tests.csproj", "{9EB524A2-714D-4E21-9744-6BDA155760B6}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "MiniScada.Desktop", "src\MiniScada.Desktop\MiniScada.Desktop.csproj", "{7F7667D0-E9E2-4D8A-9394-9D054A0965FF}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{01399975-D81B-4124-A078-F832EBA46196}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{01399975-D81B-4124-A078-F832EBA46196}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{01399975-D81B-4124-A078-F832EBA46196}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{01399975-D81B-4124-A078-F832EBA46196}.Release|Any CPU.Build.0 = Release|Any CPU
+		{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1}.Release|Any CPU.Build.0 = Release|Any CPU
+		{9EB524A2-714D-4E21-9744-6BDA155760B6}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{9EB524A2-714D-4E21-9744-6BDA155760B6}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{9EB524A2-714D-4E21-9744-6BDA155760B6}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{9EB524A2-714D-4E21-9744-6BDA155760B6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{7F7667D0-E9E2-4D8A-9394-9D054A0965FF}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{7F7667D0-E9E2-4D8A-9394-9D054A0965FF}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{7F7667D0-E9E2-4D8A-9394-9D054A0965FF}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{7F7667D0-E9E2-4D8A-9394-9D054A0965FF}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{FA79C0E7-A974-44BA-BBC5-B2E4EF9952FC} = {AFD5B1FE-585D-4D6E-9567-B2A565068ED3}
+		{01399975-D81B-4124-A078-F832EBA46196} = {AFD5B1FE-585D-4D6E-9567-B2A565068ED3}
+		{796F08D9-54E1-405C-BC55-BF6A5EC1C3A1} = {AFD5B1FE-585D-4D6E-9567-B2A565068ED3}
+		{9EB524A2-714D-4E21-9744-6BDA155760B6} = {0498775E-633B-4B86-8A43-229028BF6793}
+		{7F7667D0-E9E2-4D8A-9394-9D054A0965FF} = {AFD5B1FE-585D-4D6E-9567-B2A565068ED3}
+	EndGlobalSection
+EndGlobal

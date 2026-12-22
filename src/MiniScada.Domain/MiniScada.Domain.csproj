@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Núcleo: nenhum pacote NuGet e nenhuma referência a outro projeto. -->
+  <PropertyGroup>
+    <TargetFramework>$(ScadaTargetFramework)</TargetFramework>
+  </PropertyGroup>
+</Project>

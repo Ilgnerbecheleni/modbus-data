@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>$(ScadaTargetFramework)</TargetFramework>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\MiniScada.Infrastructure\MiniScada.Infrastructure.csproj" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" />
+    <PackageReference Include="xunit" />
+    <Using Include="Xunit" />
+    <PackageReference Include="xunit.runner.visualstudio" />
+    <!-- Usado pelo teste que compara os nomes de mensagens do C# com os do TypeScript. -->
+    <None Include="..\..\frontend\src\bridge\contracts.ts" Link="contracts.ts" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

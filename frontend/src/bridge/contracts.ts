@@ -1,0 +1,208 @@
+/**
+ * Espelho em TypeScript dos contratos de MiniScada.Application/Contracts.
+ * Ao mudar um lado, mude o outro.
+ */
+
+// ---------- Tags e valores ----------
+export type ReadFunction = 'coil' | 'discreteInput' | 'holdingRegister' | 'inputRegister';
+export type WriteFunction = 'writeSingleCoil' | 'writeSingleRegister' | 'writeMultipleRegisters';
+export type TagDataType = 'bool' | 'int16' | 'uInt16' | 'int32' | 'float32';
+export type ByteOrder = 'none' | 'wordSwap' | 'byteSwap' | 'wordAndByteSwap';
+export type TagAccess = 'readOnly' | 'readWrite';
+export type Quality = 'good' | 'stale' | 'bad';
+export type ConnectionStatus = 'offline' | 'reconnecting' | 'online';
+
+export interface TagConfig {
+  id: string;
+  name: string;
+  description: string | null;
+  /** Endereço do protocolo, começando em 0. */
+  address: number;
+  readFunction: ReadFunction;
+  writeFunction: WriteFunction | null;
+  dataType: TagDataType;
+  byteOrder: ByteOrder;
+  bitIndex: number | null;
+  gain: number;
+  offset: number;
+  unit: string;
+  decimalPlaces: number;
+  access: TagAccess;
+  writeMin: number | null;
+  writeMax: number | null;
+  enabled: boolean;
+  historize: boolean;
+  deadband: number | null;
+  /** Calculados no C#; ignorados quando enviados de volta. */
+  readonly isBitArea?: boolean;
+  readonly length?: number;
+  readonly modiconReference?: string;
+}
+
+export interface ModbusValue {
+  tagId: string;
+  tagName: string;
+  /** ISO 8601 */
+  timestamp: string;
+  quality: Quality;
+  rawValue: number | null;
+  scaledValue: number | null;
+  error: string | null;
+}
+
+export interface ModbusConnectionConfig {
+  host: string;
+  port: number;
+  unitId: number;
+  timeoutMs: number;
+  pollingIntervalMs: number;
+}
+
+export interface ConnectionStatusChanged {
+  status: ConnectionStatus;
+  message: string | null;
+  since: string;
+}
+
+// ---------- Dashboards ----------
+export interface GridPosition { x: number; y: number; w: number; h: number }
+export interface AlarmLimits { low: number | null; high: number | null }
+export interface GaugeBand { from: number; to: number; color: string }
+
+interface WidgetBase {
+  id: string;
+  title: string;
+  color: string;
+  tagId: string | null;
+  position: GridPosition;
+}
+interface ControlBase extends WidgetBase { requireConfirmation: boolean }
+
+export type WidgetConfig =
+  | (WidgetBase & { type: 'numericCard'; alarm: AlarmLimits | null; showTimestamp: boolean })
+  | (WidgetBase & { type: 'gauge'; min: number; max: number; bands: GaugeBand[]; alarm: AlarmLimits | null })
+  | (WidgetBase & { type: 'statusLed'; onText: string; offText: string; onColor: string; offColor: string })
+  | (WidgetBase & { type: 'trend'; maxPoints: number; alarm: AlarmLimits | null })
+  | (ControlBase & { type: 'commandButton'; mode: 'pulse' | 'latched'; onValue: number; offValue: number; pulseMs: number })
+  | (ControlBase & { type: 'toggleSwitch'; onText: string; offText: string })
+  | (ControlBase & { type: 'setpoint'; input: 'numeric' | 'slider'; min: number; max: number; step: number });
+
+export interface DashboardLayout {
+  schemaVersion: number;
+  id: string;
+  name: string;
+  order: number;
+  columns: number;
+  cellHeightPx: number;
+  widgets: WidgetConfig[];
+}
+
+// ---------- Banco e histórico ----------
+export type DbProvider = 'sqlite' | 'sqlServer' | 'mySql' | 'postgreSql';
+export interface SqliteSettings { filePath: string }
+
+interface ExternalDbBase {
+  host: string;
+  port: number;
+  database: string;
+  username: string;
+  trustServerCertificate: boolean;
+}
+export interface DbConfigView {
+  provider: DbProvider;
+  sqlite: SqliteSettings;
+  external: ExternalDbBase & { hasPassword: boolean };
+}
+export interface DbConfigInput {
+  provider: DbProvider;
+  sqlite: SqliteSettings;
+  /** password: null mantém a senha já salva. */
+  external: ExternalDbBase & { password: string | null };
+}
+export interface HistorianConfig {
+  enabled: boolean;
+  mode: 'interval' | 'onChange';
+  intervalMs: number;
+  defaultDeadband: number;
+}
+export type ConnectionFailure =
+  | 'invalidConfig' | 'hostNotFound' | 'hostUnreachable' | 'portClosed' | 'timeout'
+  | 'authentication' | 'databaseNotFound' | 'certificate' | 'file' | 'other';
+
+export interface ConnectionTestResult {
+  success: boolean;
+  latencyMs: number | null;
+  serverVersion: string | null;
+  failure: ConnectionFailure | null;
+  /** Mensagem técnica exata do driver. */
+  errorMessage: string | null;
+  /** O que conferir, em linguagem de operador. */
+  hint: string | null;
+}
+
+// ---------- Demais payloads ----------
+export interface AppState {
+  connection: ModbusConnectionConfig;
+  status: ConnectionStatusChanged;
+  tags: TagConfig[];
+  values: ModbusValue[];
+  dashboards: DashboardLayout[];
+  database: DbConfigView;
+  historian: HistorianConfig;
+}
+export interface LogEntry {
+  timestamp: string;
+  level: 'info' | 'warning' | 'error';
+  source: string;
+  message: string;
+}
+
+// ---------- Mapa de mensagens ----------
+/** Cada pedido com o que envia e o que recebe. */
+export interface RequestMap {
+  'app.getState': { payload: null; result: AppState };
+  'connection.save': { payload: ModbusConnectionConfig; result: ModbusConnectionConfig };
+  'connection.start': { payload: null; result: null };
+  'connection.stop': { payload: null; result: null };
+  'tag.save': { payload: TagConfig; result: TagConfig };
+  'tag.delete': { payload: { id: string }; result: null };
+  'command.write': { payload: { tagId: string; value: number }; result: null };
+  'command.pulse': { payload: { tagId: string; onValue: number; offValue: number; durationMs: number }; result: null };
+  'dashboard.save': { payload: DashboardLayout; result: DashboardLayout };
+  'dashboard.delete': { payload: { id: string }; result: null };
+  'db.save': { payload: DbConfigInput; result: DbConfigView };
+  'db.test': { payload: DbConfigInput; result: ConnectionTestResult };
+  'db.pickSqliteFile': { payload: null; result: { filePath: string | null } };
+  'historian.save': { payload: HistorianConfig; result: HistorianConfig };
+}
+
+export interface EventMap {
+  'tag.values': { values: ModbusValue[] };
+  'connection.status': ConnectionStatusChanged;
+  'log.entry': LogEntry;
+}
+
+// ---------- Envelopes ----------
+export type BridgeErrorCode =
+  | 'invalidMessage' | 'unknownType' | 'validation' | 'notFound'
+  | 'deviceOffline' | 'writeRejected' | 'internal';
+
+export interface BridgeError {
+  code: BridgeErrorCode;
+  message: string;
+  fields: { field: string; message: string }[] | null;
+}
+
+export type BridgeRequest = {
+  [K in keyof RequestMap]: { id: string; type: K; payload: RequestMap[K]['payload'] };
+}[keyof RequestMap];
+
+export type BridgeResponse = {
+  [K in keyof RequestMap]:
+    | { kind: 'response'; id: string; type: K; ok: true; payload: RequestMap[K]['result']; error: null }
+    | { kind: 'response'; id: string; type: K; ok: false; payload: null; error: BridgeError };
+}[keyof RequestMap];
+
+export type BridgeEvent = {
+  [K in keyof EventMap]: { kind: 'event'; type: K; payload: EventMap[K] };
+}[keyof EventMap];
