@@ -20,6 +20,8 @@ public static class MessageTypes
         public const string DbTest = "db.test";
         public const string DbPickSqliteFile = "db.pickSqliteFile";
         public const string HistorianSave = "historian.save";
+        public const string AuditList = "audit.list";
+        public const string DemoLoad = "demo.load";
     }
 
     /// <summary>Avisos do C#, enviados quando algo acontece.</summary>
@@ -28,5 +30,6 @@ public static class MessageTypes
         public const string TagValues = "tag.values";
         public const string ConnectionStatus = "connection.status";
         public const string LogEntry = "log.entry";
+        public const string HistorianStatus = "historian.status";
     }
 }

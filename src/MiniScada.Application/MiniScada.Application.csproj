@@ -4,6 +4,6 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\MiniScada.Domain\MiniScada.Domain.csproj" />
-    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" />
+    <InternalsVisibleTo Include="MiniScada.Tests" />
   </ItemGroup>
 </Project>

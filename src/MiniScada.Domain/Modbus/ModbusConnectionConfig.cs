@@ -12,6 +12,12 @@ public sealed record ModbusConnectionConfig
     public int TimeoutMs { get; init; } = 2000;
     public int PollingIntervalMs { get; init; } = 1000;
 
+    /// <summary>Conecta sozinho ao abrir o programa.</summary>
+    public bool AutoConnect { get; init; } = true;
+
+    /// <summary>Usa o CLP simulado que vem no programa, ignorando IP e porta.</summary>
+    public bool UseSimulator { get; init; }
+
     public IReadOnlyList<ValidationError> Validate()
     {
         var errors = new List<ValidationError>();

@@ -5,7 +5,7 @@ namespace MiniScada.Application.Contracts;
 
 /// <summary>Tela para C#. O <c>Id</c> é criado na tela e volta na resposta, como em um RPC.</summary>
 /// <param name="Payload">Fica como JSON cru até o roteador descobrir, pelo Type, qual classe usar.</param>
-public sealed record BridgeRequest(string Id, string Type, JsonElement? Payload);
+public sealed record BridgeRequest(string Id, string Type, JsonElement? Payload = null);
 
 /// <summary>Resposta a exatamente uma requisição.</summary>
 public sealed record BridgeResponse

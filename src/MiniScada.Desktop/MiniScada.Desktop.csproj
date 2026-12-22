@@ -9,7 +9,6 @@
   <ItemGroup>
     <ProjectReference Include="..\MiniScada.Infrastructure\MiniScada.Infrastructure.csproj" />
     <PackageReference Include="Microsoft.Web.WebView2" />
-    <PackageReference Include="Microsoft.Extensions.Hosting" />
   </ItemGroup>
   <!-- O pacote do WebView2 referencia também o controle WPF, que não usamos e que gera aviso de conflito. -->
   <Target Name="RemoveWebView2Wpf" BeforeTargets="ResolveAssemblyReferences">

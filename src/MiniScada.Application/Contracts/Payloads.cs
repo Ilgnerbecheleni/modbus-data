@@ -13,7 +13,17 @@ public sealed record AppState(
     IReadOnlyList<ModbusValue> Values,
     IReadOnlyList<DashboardLayout> Dashboards,
     DbConfigView Database,
-    HistorianConfig Historian);
+    HistorianConfig Historian,
+    HistorianStatus HistorianStatus,
+    IReadOnlyList<LogEntry> Logs);
+
+public enum HistorianState { Disabled, Recording, Error }
+
+/// <summary>historian.status. <paramref name="Pending"/> é o que espera na memória até o banco voltar.</summary>
+public sealed record HistorianStatus(HistorianState State, string? Message, int Pending);
+
+/// <summary>audit.list.</summary>
+public sealed record AuditQuery(int Limit);
 
 /// <summary>Usado por tag.delete e dashboard.delete.</summary>
 public sealed record DeleteById(Guid Id);

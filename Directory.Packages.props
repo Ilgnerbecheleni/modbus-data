@@ -3,9 +3,6 @@
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
-  <ItemGroup Label="Application">
-    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
-  </ItemGroup>
   <ItemGroup Label="Infrastructure">
     <PackageVersion Include="FluentModbus" Version="5.3.2" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
@@ -18,7 +15,6 @@
   </ItemGroup>
   <ItemGroup Label="Desktop">
     <PackageVersion Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
   </ItemGroup>
   <ItemGroup Label="Testes">
     <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />

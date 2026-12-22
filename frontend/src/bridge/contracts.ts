@@ -56,6 +56,9 @@ export interface ModbusConnectionConfig {
   unitId: number;
   timeoutMs: number;
   pollingIntervalMs: number;
+  autoConnect: boolean;
+  /** Usa o CLP simulado que vem no programa. */
+  useSimulator: boolean;
 }
 
 export interface ConnectionStatusChanged {
@@ -149,6 +152,21 @@ export interface AppState {
   dashboards: DashboardLayout[];
   database: DbConfigView;
   historian: HistorianConfig;
+  historianStatus: HistorianStatus;
+  logs: LogEntry[];
+}
+export interface HistorianStatus {
+  state: 'disabled' | 'recording' | 'error';
+  message: string | null;
+  /** Registros esperando na memória até o banco voltar. */
+  pending: number;
+}
+export interface CommandAuditEntry {
+  timestamp: string;
+  tagName: string;
+  commandValue: number;
+  status: 'success' | 'failed';
+  errorMessage: string | null;
 }
 export interface LogEntry {
   timestamp: string;
@@ -174,12 +192,16 @@ export interface RequestMap {
   'db.test': { payload: DbConfigInput; result: ConnectionTestResult };
   'db.pickSqliteFile': { payload: null; result: { filePath: string | null } };
   'historian.save': { payload: HistorianConfig; result: HistorianConfig };
+  'audit.list': { payload: { limit: number }; result: CommandAuditEntry[] };
+  /** Cria tags e telas de exemplo e liga o CLP simulado. Só em projeto vazio. */
+  'demo.load': { payload: null; result: AppState };
 }
 
 export interface EventMap {
   'tag.values': { values: ModbusValue[] };
   'connection.status': ConnectionStatusChanged;
   'log.entry': LogEntry;
+  'historian.status': HistorianStatus;
 }
 
 // ---------- Envelopes ----------
