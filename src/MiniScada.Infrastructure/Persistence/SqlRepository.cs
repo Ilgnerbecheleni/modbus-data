@@ -1,6 +1,7 @@
 using System.Data;
 using System.Data.Common;
 using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Dapper;
 using MiniScada.Application.Contracts;
 using MiniScada.Application.Persistence;
@@ -14,6 +15,8 @@ public abstract class SqlRepository : IDataRepository
 {
     // 6 parâmetros por linha: 200 linhas ficam abaixo do limite de 2100 parâmetros do SQL Server.
     private const int RowsPerInsert = 200;
+    // Um período longo pode exigir ordenar milhões de linhas antes de devolver a primeira.
+    private const int StreamTimeoutSeconds = 300;
     private static readonly TimeSpan TestTimeout = TimeSpan.FromSeconds(10);
 
     private readonly SqlDialect _dialect;
@@ -111,10 +114,24 @@ public abstract class SqlRepository : IDataRepository
             $"WHERE {Q("TagName")} = @tagName AND {Q("Timestamp")} BETWEEN @from AND @to ORDER BY {Q("Timestamp")} DESC, {Q("Id")} DESC");
         await using var connection = await OpenAsync(cancellationToken);
         var rows = await connection.QueryAsync<HistoryRow>(new CommandDefinition(sql, parameters, cancellationToken: cancellationToken));
-        return rows
-            .Select(r => new TagHistoryEntry(FromDb(r.Timestamp), r.TagName, r.Address, r.RawValue, r.ScaledValue, Enum.Parse<Quality>(r.Quality)))
-            .Reverse()
-            .ToList();
+        return rows.Select(ToEntry).Reverse().ToList();
+    }
+
+    public async IAsyncEnumerable<TagHistoryEntry> StreamHistoryAsync(
+        IReadOnlyList<string> tagNames, DateTimeOffset from, DateTimeOffset to, [EnumeratorCancellation] CancellationToken cancellationToken = default)
+    {
+        ArgumentOutOfRangeException.ThrowIfZero(tagNames.Count);
+        var parameters = new DynamicParameters();
+        for (var i = 0; i < tagNames.Count; i++) parameters.Add($"n{i}", tagNames[i], DbType.String);
+        parameters.Add("from", ToDb(from), _dialect.TimestampType);
+        parameters.Add("to", ToDb(to), _dialect.TimestampType);
+
+        var names = string.Join(", ", tagNames.Select((_, i) => $"@n{i}"));
+        var sql = $"SELECT {Columns("Timestamp", "TagName", "Address", "RawValue", "ScaledValue", "Quality")} FROM {Q("TagHistory")} " +
+            $"WHERE {Q("TagName")} IN ({names}) AND {Q("Timestamp")} BETWEEN @from AND @to ORDER BY {Q("Timestamp")}, {Q("Id")}";
+        await using var connection = await OpenAsync(cancellationToken);
+        var rows = connection.QueryUnbufferedAsync<HistoryRow>(sql, parameters, commandTimeout: StreamTimeoutSeconds);
+        await foreach (var row in rows.WithCancellation(cancellationToken)) yield return ToEntry(row);
     }
 
     public async Task<IReadOnlyList<CommandAuditEntry>> GetRecentCommandsAsync(int limit = 100, CancellationToken cancellationToken = default)
@@ -165,6 +182,9 @@ public abstract class SqlRepository : IDataRepository
 
     // SQLite, MySQL e SQL Server não guardam o fuso, então ele é recolocado na leitura.
     private static DateTimeOffset FromDb(DateTime value) => new(DateTime.SpecifyKind(value, DateTimeKind.Utc));
+
+    private static TagHistoryEntry ToEntry(HistoryRow r) =>
+        new(FromDb(r.Timestamp), r.TagName, r.Address, r.RawValue, r.ScaledValue, Enum.Parse<Quality>(r.Quality));
 
     // Classes simples com set: é o formato que o Dapper preenche convertendo os tipos de cada banco.
     private sealed class HistoryRow

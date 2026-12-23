@@ -156,6 +156,24 @@ export interface ConnectionTestResult {
   hint: string | null;
 }
 
+// ---------- Consulta do histórico ----------
+export interface HistoryQuery {
+  tagIds: string[];
+  /** ISO 8601 */
+  from: string;
+  to: string;
+}
+/** Uma por tag. Os pontos são resumidos; as estatísticas usam todas as leituras. */
+export interface HistorySeries {
+  tagId: string;
+  /** t em milissegundos desde 1970; v nulo interrompe a linha. */
+  points: { t: number; v: number | null }[];
+  stats: { count: number; min: number; max: number; average: number } | null;
+}
+export interface HistoryReading { tagId: string; timestamp: string; value: number | null; quality: Quality }
+export type CsvLayout = 'tagPerColumn' | 'readingPerRow';
+export type CsvFormat = 'brazilian' | 'international';
+
 // ---------- Demais payloads ----------
 export interface AppState {
   connection: ModbusConnectionConfig;
@@ -205,6 +223,10 @@ export interface RequestMap {
   'db.test': { payload: DbConfigInput; result: ConnectionTestResult };
   'db.pickSqliteFile': { payload: null; result: { filePath: string | null } };
   'historian.save': { payload: HistorianConfig; result: HistorianConfig };
+  'history.query': { payload: HistoryQuery; result: HistorySeries[] };
+  'history.list': { payload: HistoryQuery; result: HistoryReading[] };
+  /** Abre a janela de salvar; filePath é nulo quando o usuário cancela. */
+  'history.export': { payload: HistoryQuery & { layout: CsvLayout; format: CsvFormat }; result: { filePath: string | null; rows: number } };
   'audit.list': { payload: { limit: number }; result: CommandAuditEntry[] };
   /** Cria tags e telas de exemplo e liga o CLP simulado. Só em projeto vazio. */
   'demo.load': { payload: null; result: AppState };

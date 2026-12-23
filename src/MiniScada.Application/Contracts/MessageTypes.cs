@@ -20,6 +20,9 @@ public static class MessageTypes
         public const string DbTest = "db.test";
         public const string DbPickSqliteFile = "db.pickSqliteFile";
         public const string HistorianSave = "historian.save";
+        public const string HistoryQuery = "history.query";
+        public const string HistoryList = "history.list";
+        public const string HistoryExport = "history.export";
         public const string AuditList = "audit.list";
         public const string DemoLoad = "demo.load";
     }

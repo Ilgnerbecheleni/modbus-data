@@ -22,6 +22,7 @@ Na primeira abertura, clique em **Carregar demonstração**. O programa liga um 
 2. Em **Tags**, cadastre as variáveis. O endereço começa em 0, e a tela mostra o número equivalente do manual.
 3. Em **Telas**, clique em **Montar automaticamente** ou crie uma tela do zero.
 4. Para guardar o histórico, ligue **Gravar leituras no banco** em **Conexão**.
+5. Em **Histórico**, escolha as tags e o período para ver o gráfico e as leituras, e use **Exportar CSV** para abrir no Excel.
 
 As configurações e o banco SQLite ficam em `%LOCALAPPDATA%\MiniScada`.
 

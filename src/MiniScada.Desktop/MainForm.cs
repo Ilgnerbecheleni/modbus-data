@@ -121,6 +121,18 @@ internal sealed class MainForm : Form, IFilePicker
         return Task.FromResult(dialog.ShowDialog(this) is DialogResult.OK ? dialog.FileName : null);
     }
 
+    public Task<string?> PickCsvFileAsync(string suggestedName)
+    {
+        using var dialog = new SaveFileDialog
+        {
+            Title = "Exportar histórico",
+            Filter = "Planilha CSV (*.csv)|*.csv",
+            DefaultExt = "csv",
+            FileName = suggestedName,
+        };
+        return Task.FromResult(dialog.ShowDialog(this) is DialogResult.OK ? dialog.FileName : null);
+    }
+
     /// <summary>Segura o fechamento até desligar pulsos ativos e gravar o que está na fila.</summary>
     protected override async void OnFormClosing(FormClosingEventArgs e)
     {

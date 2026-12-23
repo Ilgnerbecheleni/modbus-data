@@ -21,6 +21,8 @@ export function formatTagValue(tag: TagConfig, value: number | null | undefined)
 const time = new Intl.DateTimeFormat('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 const dateTime = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
 export const formatTime = (value: string | number) => time.format(new Date(value));
+const shortDateTime = new Intl.DateTimeFormat('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
+export const formatShortDateTime = (value: number) => shortDateTime.format(value).replace(',', '');
 export const formatDateTime = (value: string) => dateTime.format(new Date(value));
 
 /** Aceita vírgula ou ponto decimal; nulo quando não é número. */

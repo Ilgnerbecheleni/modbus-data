@@ -37,6 +37,9 @@ public sealed class BridgeRouter
             [R.DbTest] = async (request, token) => await scada.TestDatabaseAsync(Payload<DbConfigInput>(request), token),
             [R.DbPickSqliteFile] = Run(async () => new PickedFile(await files.PickSqliteFileAsync())),
             [R.HistorianSave] = Run<HistorianConfig, HistorianConfig>(scada.SaveHistorianAsync),
+            [R.HistoryQuery] = async (request, token) => await scada.History.QueryAsync(Payload<HistoryQuery>(request), token),
+            [R.HistoryList] = async (request, token) => await scada.History.ListAsync(Payload<HistoryQuery>(request), token),
+            [R.HistoryExport] = async (request, token) => await scada.History.ExportAsync(Payload<HistoryExport>(request), files, token),
             [R.AuditList] = async (request, token) => await scada.GetAuditAsync(Payload<AuditQuery>(request).Limit, token),
             [R.DemoLoad] = Run(scada.LoadDemoAsync),
         };

@@ -4,13 +4,14 @@ import { isHosted } from './bridge/bridge';
 import { Shell } from './components/Shell';
 import { Empty } from './components/ui';
 import { DashboardPage } from './dashboards/DashboardPage';
+import { HistoryPage } from './pages/HistoryPage';
 import { LogsPage } from './pages/LogsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { TagsPage } from './pages/TagsPage';
 import { start, useStore } from './store';
 import './styles.css';
 
-const PAGES = { dashboards: DashboardPage, tags: TagsPage, settings: SettingsPage, logs: LogsPage };
+const PAGES = { dashboards: DashboardPage, history: HistoryPage, tags: TagsPage, settings: SettingsPage, logs: LogsPage };
 
 function App() {
   const { ready, fatal, page } = useStore();

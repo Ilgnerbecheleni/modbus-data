@@ -1,11 +1,11 @@
-import { BellRing, CircleCheck, CircleX, Database, LayoutDashboard, Moon, ScrollText, Settings2, Sun, Tags, X } from 'lucide-react';
+import { BellRing, ChartLine, CircleCheck, CircleX, Database, LayoutDashboard, Moon, ScrollText, Settings2, Sun, Tags, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { activeAlarms } from '../lib/catalog';
 import { formatNumber, formatTagValue } from '../lib/format';
 import { actions, dismissToast, toggleTheme, useStore, type Page } from '../store';
 import { Button, Dialog, IconButton } from './ui';
 
-const PAGES = [['dashboards', 'Telas', LayoutDashboard], ['tags', 'Tags', Tags], ['settings', 'Conexão', Settings2], ['logs', 'Logs', ScrollText]] as const;
+const PAGES = [['dashboards', 'Telas', LayoutDashboard], ['history', 'Histórico', ChartLine], ['tags', 'Tags', Tags], ['settings', 'Conexão', Settings2], ['logs', 'Logs', ScrollText]] as const;
 
 export function Shell({ children }: { children: ReactNode }) {
   const page = useStore((s) => s.page);

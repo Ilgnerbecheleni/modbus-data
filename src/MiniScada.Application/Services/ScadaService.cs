@@ -31,6 +31,8 @@ public sealed class ScadaService : IAsyncDisposable
     {
         (_store, _repositories, _simulator, _engine, _historian, _log) = (store, repositories, simulator, engine, historian, log);
 
+        History = new HistoryService(historian, () => _project, log);
+
         engine.ValuesChanged += values =>
         {
             historian.Record(values, _tags);
@@ -41,6 +43,9 @@ public sealed class ScadaService : IAsyncDisposable
         historian.StatusChanged += status => Raise(MessageTypes.Events.HistorianStatus, status);
         log.Added += entry => Raise(MessageTypes.Events.LogEntry, entry);
     }
+
+    /// <summary>Consulta e exportação do histórico.</summary>
+    public HistoryService History { get; }
 
     public event Action<BridgeEvent>? EventRaised;
     private void Raise(string type, object payload) => EventRaised?.Invoke(new(type, payload));

@@ -37,6 +37,9 @@ public sealed class HistorianService(EventLog log, TimeProvider time) : IAsyncDi
     public event Action<HistorianStatus>? StatusChanged;
     public HistorianStatus Status { get { lock (_lock) return _status; } }
 
+    /// <summary>O banco em uso, para consultas; nulo enquanto ele não respondeu pela primeira vez.</summary>
+    public IDataRepository? ReadyRepository => _initialized ? _repository : null;
+
     public void Configure(HistorianConfig config)
     {
         lock (_lock)

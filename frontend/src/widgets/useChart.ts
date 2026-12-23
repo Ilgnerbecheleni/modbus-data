@@ -16,8 +16,8 @@ export function themeColors() {
   return { ink: read('--ink'), ink2: read('--ink2'), ink3: read('--ink3'), line: read('--line'), raised: read('--raised'), panel: read('--panel'), crit: read('--crit') };
 }
 
-/** `build` recebe o tamanho em pixels para adaptar fontes e margens. */
-export function useChart(build: (size: { width: number; height: number }) => EChartsCoreOption, deps: unknown[]) {
+/** `build` recebe o tamanho em pixels para adaptar fontes e margens. Gráficos do mesmo `group` mostram o cursor juntos. */
+export function useChart(build: (size: { width: number; height: number }) => EChartsCoreOption, deps: unknown[], group?: string) {
   const element = useRef<HTMLDivElement>(null);
   const chart = useRef<echarts.ECharts>(undefined);
   const theme = useStore((s) => s.theme);
@@ -32,6 +32,7 @@ export function useChart(build: (size: { width: number; height: number }) => ECh
 
   useEffect(() => {
     chart.current = echarts.init(element.current!);
+    if (group) { chart.current.group = group; echarts.connect(group); }
     const observer = new ResizeObserver(() => { chart.current?.resize(); draw(); });
     observer.observe(element.current!);
     return () => { observer.disconnect(); chart.current?.dispose(); };
