@@ -141,6 +141,16 @@ export function Dialog({ title, onClose, children, footer, wide }: { title: stri
   );
 }
 
+export function Card({ title, text, children, footer }: { title: string; text: string; children: ReactNode; footer: ReactNode }) {
+  return (
+    <section className="rounded-xl border border-line bg-panel">
+      <header className="px-5 pt-4"><h2 className="text-base font-semibold">{title}</h2><p className="text-ink2">{text}</p></header>
+      <div className="flex flex-col gap-4 p-5">{children}</div>
+      <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>
+    </section>
+  );
+}
+
 export function PageHeader({ title, text, children }: { title: string; text: string; children?: ReactNode }) {
   return (
     <header className="flex flex-wrap items-end justify-between gap-4 pb-5">

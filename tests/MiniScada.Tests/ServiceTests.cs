@@ -1,12 +1,15 @@
 using System.Text.Json;
+using MiniScada.Application.Alerts;
 using MiniScada.Application.Contracts;
 using MiniScada.Application.Modbus;
 using MiniScada.Application.Persistence;
 using MiniScada.Application.Serialization;
 using MiniScada.Application.Services;
+using MiniScada.Domain.Alerts;
 using MiniScada.Domain.History;
 using MiniScada.Domain.Modbus;
 using MiniScada.Domain.Storage;
+using MiniScada.Infrastructure.Email;
 using MiniScada.Infrastructure.Modbus;
 using MiniScada.Infrastructure.Persistence;
 using MiniScada.Infrastructure.Projects;
@@ -33,7 +36,8 @@ public sealed class ServiceTests : IAsyncDisposable
     {
         _service = new ScadaService(
             new JsonProjectStore(_folder, new ReversedSecrets(), _log), new DataRepositoryFactory(_folder), new PlantSimulator(),
-            new ModbusEngine(_ => new FluentModbusTransport(), _log, TimeProvider.System), new HistorianService(_log, TimeProvider.System), _log);
+            new ModbusEngine(_ => new FluentModbusTransport(), _log, TimeProvider.System), new HistorianService(_log, TimeProvider.System),
+            new AlertService(new MailKitEmailSender(), _log, TimeProvider.System), _log);
         _router = new BridgeRouter(_service, new NoPicker(), _log);
         await _service.InitializeAsync();
     }
@@ -90,6 +94,33 @@ public sealed class ServiceTests : IAsyncDisposable
         await Open(); // reabrir traz tudo de volta e conecta sozinho
         Assert.Single(_service.GetState().Dashboards);
         await Until(() => Task.FromResult(_service.GetState().Status.Status is ConnectionStatus.Online), "conectar ao abrir");
+    }
+
+    [Fact]
+    public async Task Alerta_da_tag_chega_por_email_e_a_senha_fica_cifrada()
+    {
+        using var smtp = new FakeSmtpServer();
+        await Open();
+        Assert.True(Ok(await Send("demo.load")));
+        var temperature = _service.GetState().Tags.Single(t => t.Name == "Temperatura");
+        var rule = new AlertRule { Name = "Caldeira ligada", TagId = temperature.Id, Condition = AlertCondition.Above, Limit = -100 };
+        Assert.True(Ok(await Send("alert.saveRule", rule)));
+        Assert.Equal("validation", Code(await Send("alert.saveRule", rule with { Condition = AlertCondition.On })));
+
+        var email = new EmailConfigInput(true, "127.0.0.1", smtp.Port, SmtpSecurity.None, "u", "s3gr3do", "scada@x.test", "SCADA", ["ana@x.test"]);
+        var saved = await Send("alert.saveEmail", email);
+        Assert.True(saved.GetProperty("payload").GetProperty("hasPassword").GetBoolean());
+        Assert.DoesNotContain("s3gr3do", (await Send("app.getState")).ToString());
+        await Until(() => Task.FromResult(smtp.Received.Count == 1), "receber o e-mail");
+        await _service.DisposeAsync();
+        Assert.DoesNotContain("s3gr3do", File.ReadAllText(Path.Combine(_folder, "projeto.json")));
+
+        await Open();
+        Assert.Equal(rule, Assert.Single(_service.GetState().Alerts.Rules));
+        await Until(() => Task.FromResult(smtp.Received.Count == 2), "avisar de novo ao reabrir");
+        Assert.Equal("|u|s3gr3do", smtp.Login);
+        Assert.True(Ok(await Send("alert.deleteRule", new DeleteById(rule.Id))));
+        Assert.Empty(_service.GetState().Alerts.Rules);
     }
 
     [Fact]

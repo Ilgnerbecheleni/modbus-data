@@ -1,9 +1,9 @@
 import { create } from 'zustand';
 import { BridgeFailure, onEvent, request } from './bridge/bridge';
-import type { AppState, DashboardLayout, LogEntry, ModbusValue, RequestMap, TagConfig } from './bridge/contracts';
+import type { AlertsView, AppState, DashboardLayout, LogEntry, ModbusValue, RequestMap, TagConfig } from './bridge/contracts';
 import { history } from './lib/history';
 
-export type Page = 'dashboards' | 'tags' | 'settings' | 'logs';
+export type Page = 'dashboards' | 'tags' | 'alerts' | 'settings' | 'logs';
 export interface Toast { id: number; kind: 'ok' | 'error'; text: string }
 export interface Confirmation { title: string; text: string; action: string; danger?: boolean; resolve(answer: boolean): void }
 
@@ -37,6 +37,11 @@ const initial: Store = {
   historianStatus: { state: 'disabled', message: null, pending: 0 },
   logs: [],
   page: 'dashboards',
+  alerts: {
+    email: { enabled: false, host: '', port: 587, security: 'startTls', username: '', hasPassword: false, fromAddress: '', fromName: '', recipients: [] },
+    rules: [],
+    status: { activeRules: [], pending: 0, lastSentAt: null, lastError: null },
+  },
   dashboardId: null,
   draft: null,
   toasts: [],
@@ -73,6 +78,7 @@ export async function start() {
         break;
       case 'connection.status': set({ status: event.payload }); break;
       case 'historian.status': set({ historianStatus: event.payload }); break;
+      case 'alert.status': actions.setAlerts({ status: event.payload }); break;
       case 'log.entry': set((s) => ({ logs: [...s.logs.slice(1 - MAX_LOGS), event.payload] as LogEntry[] })); break;
     }
   });
@@ -153,6 +159,7 @@ export const actions = {
     });
   },
   setTags(tags: TagConfig[]) { set({ tags, tagMap: toTagMap(tags) }); },
+  setAlerts(changes: Partial<AlertsView>) { set((s) => ({ alerts: { ...s.alerts, ...changes } })); },
   async loadDemo() {
     const demo = await call('demo.load', null);
     if (demo) { applyState(demo.result); set({ page: 'dashboards' }); }

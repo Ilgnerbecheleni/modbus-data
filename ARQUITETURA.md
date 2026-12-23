@@ -14,7 +14,7 @@ Desktop ──► Infrastructure ──► Application ──► Domain
 |---|---|---|
 | `MiniScada.Domain` | Modelos e regras: escala, limites, combinações válidas no Modbus | nenhum |
 | `MiniScada.Application` | Casos de uso, motor de leitura, contratos JSON e as interfaces que a Infrastructure implementa | nenhum |
-| `MiniScada.Infrastructure` | FluentModbus, bancos de dados, arquivo do projeto e CLP simulado | FluentModbus, Dapper, Sqlite, SqlClient, MySqlConnector, Npgsql, ProtectedData |
+| `MiniScada.Infrastructure` | FluentModbus, bancos de dados, envio de e-mail, arquivo do projeto e CLP simulado | FluentModbus, MailKit, Dapper, Sqlite, SqlClient, MySqlConnector, Npgsql, ProtectedData |
 | `MiniScada.Desktop` | Janela, WebView2 e montagem das dependências | WebView2 |
 | `MiniScada.Tests` | Regras, contratos, bancos e motor contra um servidor Modbus real | xunit |
 
@@ -34,6 +34,10 @@ As versões ficam em `Directory.Packages.props`, e a versão do .NET em `Directo
 | Intervalo e deadband | `Application/Persistence/RecordingFilter.cs` |
 | Fila de gravação | `Application/Services/HistorianService.cs` |
 | Implementações dos bancos | `Infrastructure/Persistence/` |
+| Regra de alerta (limite, histerese) | `Domain/Alerts/AlertRule.cs` |
+| Quando o alerta dispara, repete e termina | `Application/Alerts/AlertEvaluator.cs` |
+| Fila e novas tentativas de e-mail | `Application/Alerts/AlertService.cs` |
+| Envio SMTP | `Infrastructure/Email/MailKitEmailSender.cs` |
 | Roteador de mensagens | `Application/Services/BridgeRouter.cs` |
 | Janela e WebView2 | `Desktop/MainForm.cs` |
 | Montagem das dependências | `Desktop/Program.cs` |
@@ -75,10 +79,12 @@ Há três envelopes. O `id` criado pela tela volta na resposta, o que permite us
 | `dashboard.save`, `dashboard.delete` | Criar, renomear, editar e excluir telas |
 | `db.save`, `db.test`, `db.pickSqliteFile` | Banco e teste de conexão |
 | `historian.save` | Liga a gravação e escolhe intervalo ou deadband |
+| `alert.saveEmail`, `alert.testEmail` | Servidor SMTP e e-mail de teste |
+| `alert.saveRule`, `alert.deleteRule` | Regras de alerta |
 | `audit.list` | Últimos comandos enviados |
 | `demo.load` | Carrega a caldeira de exemplo em um projeto vazio |
 
-Eventos: `tag.values`, `connection.status`, `historian.status` e `log.entry`.
+Eventos: `tag.values`, `connection.status`, `historian.status`, `alert.status` e `log.entry`.
 
 ## Decisões que afetam a operação
 
@@ -87,7 +93,7 @@ Eventos: `tag.values`, `connection.status`, `historian.status` e `log.entry`.
 3. **Bit de holding register é somente leitura.** Escrever um bit exigiria ler e regravar a palavra inteira, podendo desfazer uma mudança do CLP. Para comandar, use um coil ou o registrador inteiro.
 4. **Valores de 32 bits só são escritos com a função 16**, que envia os dois registradores juntos.
 5. **O endereço salvo começa em 0.** O `40001` do manual é o endereço 0; a tela mostrará os dois formatos.
-6. **A senha do banco não vai para a tela** (que recebe apenas `hasPassword`) nem aparece em log.
+6. **As senhas do banco e do e-mail não vão para a tela** (que recebe apenas `hasPassword`) nem aparecem em log. No disco, ficam cifradas pelo Windows (DPAPI).
 7. **Leitura antiga não se passa por atual.** Se a conexão cai, o valor vira `stale` e mantém o horário original.
 8. **FluentModbus em vez de NModbus**: seus métodos assíncronos aceitam `CancellationToken`, o que ajuda no timeout e na parada do polling.
 9. **Sem conexão, o comando é recusado na hora.** Guardá-lo para depois acionaria o equipamento em um momento inesperado.
@@ -95,6 +101,8 @@ Eventos: `tag.values`, `connection.status`, `historian.status` e `log.entry`.
 11. **A chave mostra o valor lido do CLP**, não o clique. Ela só muda de posição quando a leitura confirma.
 12. **A auditoria é gravada sempre**, mesmo com o histórico desligado.
 13. **Banco fora do ar não para o supervisório.** Os registros esperam na memória (até 50 mil leituras) e são gravados quando ele volta. Se o programa fechar antes disso, eles se perdem.
+14. **E-mail que falha espera na fila** (até 200 avisos) e é tentado de novo com intervalos de 30 s a 15 min, para a conta não ser bloqueada por insistência. Avisos acumulados viram uma mensagem só.
+15. **Leitura perdida não dispara nem encerra um alerta.** Sem leitura não dá para saber se a condição mudou, e a contagem do tempo de espera recomeça.
 
 ## C# para quem vem do TypeScript
 

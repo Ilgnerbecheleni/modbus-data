@@ -1,6 +1,8 @@
+using MiniScada.Application.Alerts;
 using MiniScada.Application.Contracts;
 using MiniScada.Application.Modbus;
 using MiniScada.Application.Persistence;
+using MiniScada.Domain.Alerts;
 using MiniScada.Domain.Common;
 using MiniScada.Domain.Dashboards;
 using MiniScada.Domain.Modbus;
@@ -19,6 +21,7 @@ public sealed class ScadaService : IAsyncDisposable
     private readonly IDeviceSimulator _simulator;
     private readonly ModbusEngine _engine;
     private readonly HistorianService _historian;
+    private readonly AlertService _alerts;
     private readonly EventLog _log;
     private readonly SemaphoreSlim _changes = new(1, 1);
 
@@ -27,18 +30,20 @@ public sealed class ScadaService : IAsyncDisposable
 
     public ScadaService(
         IProjectStore store, IDataRepositoryFactory repositories, IDeviceSimulator simulator,
-        ModbusEngine engine, HistorianService historian, EventLog log)
+        ModbusEngine engine, HistorianService historian, AlertService alerts, EventLog log)
     {
-        (_store, _repositories, _simulator, _engine, _historian, _log) = (store, repositories, simulator, engine, historian, log);
+        (_store, _repositories, _simulator, _engine, _historian, _alerts, _log) = (store, repositories, simulator, engine, historian, alerts, log);
 
         engine.ValuesChanged += values =>
         {
             historian.Record(values, _tags);
+            alerts.Process(values);
             Raise(MessageTypes.Events.TagValues, new TagValuesChanged(values));
         };
         engine.CommandIssued += historian.Record;
         engine.StatusChanged += status => Raise(MessageTypes.Events.ConnectionStatus, status);
         historian.StatusChanged += status => Raise(MessageTypes.Events.HistorianStatus, status);
+        alerts.StatusChanged += status => Raise(MessageTypes.Events.AlertStatus, status);
         log.Added += entry => Raise(MessageTypes.Events.LogEntry, entry);
     }
 
@@ -51,6 +56,7 @@ public sealed class ScadaService : IAsyncDisposable
         ApplyTags();
         _historian.Configure(_project.Historian);
         await _historian.UseRepositoryAsync(_repositories.Create(_project.Database));
+        _alerts.Start();
         if (_project.Connection.AutoConnect && _project.Tags.Count > 0) await StartEngineAsync();
     }
 
@@ -58,7 +64,8 @@ public sealed class ScadaService : IAsyncDisposable
     {
         var project = _project;
         return new(project.Connection, _engine.Status, project.Tags, _engine.Values, project.Dashboards,
-            DbConfigView.From(project.Database), project.Historian, _historian.Status, _log.Recent);
+            DbConfigView.From(project.Database), project.Historian, _historian.Status,
+            new(EmailConfigView.From(project.Email), project.AlertRules, _alerts.Status), _log.Recent);
     }
 
     // ---------- Conexão ----------
@@ -172,6 +179,43 @@ public sealed class ScadaService : IAsyncDisposable
     public Task<IReadOnlyList<Domain.History.CommandAuditEntry>> GetAuditAsync(int limit, CancellationToken cancellationToken) =>
         _historian.GetRecentCommandsAsync(Math.Clamp(limit, 1, 1000), cancellationToken);
 
+    // ---------- Alertas ----------
+
+    public Task<EmailConfigView> SaveEmailAsync(EmailConfigInput input) => ChangeAsync(async () =>
+    {
+        var config = input.ToConfig(_project.Email);
+        // Desligado, aceita a configuração pela metade.
+        if (config.Enabled) ScadaException.ThrowIfInvalid(config.Validate());
+        await SaveAsync(_project with { Email = config });
+        ApplyAlerts();
+        return EmailConfigView.From(config);
+    });
+
+    public async Task<EmailTestResult> TestEmailAsync(EmailConfigInput input, CancellationToken cancellationToken)
+    {
+        var config = input.ToConfig(_project.Email);
+        ScadaException.ThrowIfInvalid(config.Validate());
+        return await _alerts.TestAsync(config, cancellationToken);
+    }
+
+    public Task<AlertRule> SaveAlertRuleAsync(AlertRule rule) => ChangeAsync(async () =>
+    {
+        rule = rule with { Name = rule.Name.Trim() };
+        ScadaException.ThrowIfInvalid(rule.Validate(_tags.GetValueOrDefault(rule.TagId)));
+        await SaveAsync(_project with { AlertRules = Upsert(_project.AlertRules, rule, r => r.Id == rule.Id) });
+        ApplyAlerts();
+        return rule;
+    });
+
+    public Task DeleteAlertRuleAsync(Guid id) => ChangeAsync(async () =>
+    {
+        await SaveAsync(_project with { AlertRules = [.. _project.AlertRules.Where(r => r.Id != id)] });
+        ApplyAlerts();
+        return true;
+    });
+
+    private void ApplyAlerts() => _alerts.Configure(_project.Email, _project.AlertRules, _tags);
+
     // ---------- Demonstração ----------
 
     public Task<AppState> LoadDemoAsync() => ChangeAsync(async () =>
@@ -211,6 +255,7 @@ public sealed class ScadaService : IAsyncDisposable
     {
         _tags = _project.Tags.ToDictionary(t => t.Id);
         _engine.SetTags(_project.Tags);
+        ApplyAlerts();
     }
 
     private static IReadOnlyList<T> Upsert<T>(IReadOnlyList<T> items, T item, Func<T, bool> same) =>
@@ -221,6 +266,7 @@ public sealed class ScadaService : IAsyncDisposable
         // Ordem importa: o motor ainda gera auditoria ao encerrar pulsos.
         await _engine.DisposeAsync();
         _simulator.Stop();
+        await _alerts.DisposeAsync();
         await _historian.DisposeAsync();
     }
 }
