@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="fundo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26343a"/><stop offset="1" stop-color="#0f1618"/></linearGradient>
+    <linearGradient id="nivel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#35d3bb"/><stop offset="1" stop-color="#128f7e"/></linearGradient>
+    <clipPath id="bloco"><rect x="8" y="8" width="240" height="240" rx="54"/></clipPath>
+  </defs>
+  <g clip-path="url(#bloco)">
+    <path fill="url(#fundo)" d="M0 0h256v256H0z"/>
+    <path fill="#2bb8a3" opacity=".4" d="M0 192c43-24 85-24 128 0s85 24 128 0v64H0z"/>
+    <path fill="url(#nivel)" d="M0 206c43 22 85 22 128 0s85-22 128 0v50H0z"/>
+  </g>
+  <g fill="none" stroke-width="24" stroke-linecap="round">
+    <path stroke="#2bb8a3" d="M56 158A78 78 0 0 1 146.1 56.1"/>
+    <path stroke="#fbb315" d="M178.1 72.3A78 78 0 0 1 200 158"/>
+  </g>
+  <path fill="#fff" d="M116.7 119.4 168 86 139.3 140.6z"/>
+  <circle cx="128" cy="130" r="17" fill="#fff"/>
+</svg>

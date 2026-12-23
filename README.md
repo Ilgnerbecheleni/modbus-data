@@ -53,4 +53,5 @@ A pasta `publicado` roda em computadores sem o .NET instalado.
 
 - **Testes:** `dotnet test tests/MiniScada.Tests`. Os testes de SQLite e Modbus rodam sempre. Para incluir um banco externo, defina `SCADA_TEST_POSTGRESQL`, `SCADA_TEST_MYSQL` ou `SCADA_TEST_SQLSERVER` com `host;porta;banco;usuário;senha` de um banco só de testes.
 - **Interface:** fica em `frontend` (React e TypeScript). Depois de alterar, rode `npm install` e `npm run build` nessa pasta. O resultado vai para `src/MiniScada.Desktop/wwwroot`, que faz parte do repositório para o programa rodar sem Node.js.
+- **Ícone:** os desenhos são `frontend/src/assets/app-icon.svg` e `app-icon-small.svg` (16 a 24 px). O Windows usa `src/MiniScada.Desktop/app.ico`, que precisa ser gerado de novo se os desenhos mudarem.
 - **Arquitetura:** veja [ARQUITETURA.md](ARQUITETURA.md).
