@@ -25,13 +25,20 @@ internal sealed class MainForm : Form, IFilePicker
         (_scada, _router) = compose(this);
 
         Text = "Mini-Supervisório Modbus TCP";
-        Icon = Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
+        Icon = LoadIcon();
         BackColor = _web.DefaultBackgroundColor;
         ClientSize = new Size(1440, 900);
         MinimumSize = new Size(1100, 700);
         StartPosition = FormStartPosition.CenterScreen;
         WindowState = FormWindowState.Maximized;
         Controls.Add(_web);
+    }
+
+    // ExtractAssociatedIcon traria só 32x32, borrado em telas com escala; o .ico completo deixa o Windows escolher o tamanho.
+    private static Icon LoadIcon()
+    {
+        using var stream = typeof(MainForm).Assembly.GetManifestResourceStream("app.ico")!;
+        return new Icon(stream);
     }
 
     // "async void" só é aceitável em eventos de interface; por isso o try/catch cobre o método inteiro.

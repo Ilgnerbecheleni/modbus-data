@@ -1,5 +1,6 @@
 import { BellRing, ChartLine, CircleCheck, CircleX, Database, LayoutDashboard, Mail, Moon, ScrollText, Settings2, Sun, Tags, X } from 'lucide-react';
 import { useEffect, useState, type ReactNode } from 'react';
+import appIcon from '../assets/app-icon.svg';
 import { activeAlarms } from '../lib/catalog';
 import { formatNumber, formatTagValue } from '../lib/format';
 import { actions, dismissToast, toggleTheme, useStore, type Page } from '../store';
@@ -28,14 +29,7 @@ export function Shell({ children }: { children: ReactNode }) {
   );
 }
 
-/** Um ponteiro de manômetro. */
-const Logo = () => (
-  <svg viewBox="0 0 32 32" className="mb-3 size-9" aria-hidden>
-    <path d="M6 22a11.5 11.5 0 1 1 20 0" fill="none" stroke="var(--line)" strokeWidth="4" strokeLinecap="round" />
-    <path d="M6 22A11.5 11.5 0 0 1 16 4.8" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" />
-    <path d="M16 17 22 9" stroke="var(--ink)" strokeWidth="2.5" strokeLinecap="round" /><circle cx="16" cy="17" r="2.6" fill="var(--ink)" />
-  </svg>
-);
+const Logo = () => <img src={appIcon} alt="" draggable={false} className="mb-3 size-10" />;
 
 const STATUS = { online: ['Online', 'var(--good)'], reconnecting: ['Reconectando', 'var(--warn)'], offline: ['Offline', 'var(--ink3)'] } as const;
 
