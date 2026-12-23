@@ -44,6 +44,7 @@ public static class ScadaJson
                 {
                     new JsonDerivedType(typeof(NumericCardWidget), "numericCard"),
                     new JsonDerivedType(typeof(GaugeWidget), "gauge"),
+                    new JsonDerivedType(typeof(TankWidget), "tank"),
                     new JsonDerivedType(typeof(StatusLedWidget), "statusLed"),
                     new JsonDerivedType(typeof(TrendWidget), "trend"),
                     new JsonDerivedType(typeof(CommandButtonWidget), "commandButton"),

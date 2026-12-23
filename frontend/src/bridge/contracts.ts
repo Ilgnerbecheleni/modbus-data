@@ -72,6 +72,17 @@ export interface GridPosition { x: number; y: number; w: number; h: number }
 export interface AlarmLimits { low: number | null; high: number | null }
 export interface GaugeBand { from: number; to: number; color: string }
 
+/** Mesmos nomes do enum ProcessIcon no C#. */
+export type ProcessIcon =
+  | 'none'
+  | 'humidity' | 'temperature' | 'thermometer' | 'cooling' | 'wind' | 'light' | 'rain' | 'sound'
+  | 'electricity' | 'energy' | 'battery' | 'solar' | 'lamp' | 'frequency'
+  | 'pressure' | 'level' | 'flow' | 'volume' | 'water' | 'fuel' | 'gas' | 'steam' | 'filter'
+  | 'motor' | 'fan' | 'speed' | 'vibration' | 'heater' | 'robot' | 'maintenance'
+  | 'production' | 'counter' | 'weight' | 'time' | 'distance' | 'percent' | 'target' | 'factory' | 'truck'
+  | 'chemistry' | 'ph' | 'dosing' | 'agriculture' | 'environment' | 'grain' | 'dairy' | 'beverage' | 'recycling'
+  | 'safety' | 'warning' | 'siren' | 'radiation' | 'door' | 'people';
+
 interface WidgetBase {
   id: string;
   title: string;
@@ -82,8 +93,10 @@ interface WidgetBase {
 interface ControlBase extends WidgetBase { requireConfirmation: boolean }
 
 export type WidgetConfig =
-  | (WidgetBase & { type: 'numericCard'; alarm: AlarmLimits | null; showTimestamp: boolean })
+  | (WidgetBase & { type: 'numericCard'; icon: ProcessIcon; alarm: AlarmLimits | null; showTimestamp: boolean })
   | (WidgetBase & { type: 'gauge'; min: number; max: number; bands: GaugeBand[]; alarm: AlarmLimits | null })
+  /** min é o tanque vazio e max é o cheio, na unidade da tag. */
+  | (WidgetBase & { type: 'tank'; min: number; max: number; alarm: AlarmLimits | null })
   | (WidgetBase & { type: 'statusLed'; onText: string; offText: string; onColor: string; offColor: string })
   | (WidgetBase & { type: 'trend'; maxPoints: number; alarm: AlarmLimits | null })
   | (ControlBase & { type: 'commandButton'; mode: 'pulse' | 'latched'; onValue: number; offValue: number; pulseMs: number })

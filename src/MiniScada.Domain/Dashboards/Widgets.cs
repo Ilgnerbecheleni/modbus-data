@@ -12,7 +12,7 @@ public sealed record AlarmLimits(double? Low, double? High);
 public sealed record GaugeBand(double From, double To, string Color);
 
 /// <summary>
-/// Base dos 7 widgets. Faz o papel de uma união discriminada do TypeScript:
+/// Base de todos os widgets. Faz o papel de uma união discriminada do TypeScript:
 /// no JSON, o campo "type" diz qual classe concreta deve ser criada.
 /// </summary>
 public abstract record WidgetConfig
@@ -43,8 +43,26 @@ public abstract record ControlWidget : WidgetConfig
         tag.Access is TagAccess.ReadWrite ? null : $"A tag '{tag.Name}' é somente leitura e não pode ser comandada.";
 }
 
+/// <summary>
+/// Grandeza ou equipamento que o card representa. O Domain guarda o significado;
+/// qual desenho usar é decisão da tela (processIcons.ts).
+/// </summary>
+public enum ProcessIcon
+{
+    None,
+    Humidity, Temperature, Thermometer, Cooling, Wind, Light, Rain, Sound,
+    Electricity, Energy, Battery, Solar, Lamp, Frequency,
+    Pressure, Level, Flow, Volume, Water, Fuel, Gas, Steam, Filter,
+    Motor, Fan, Speed, Vibration, Heater, Robot, Maintenance,
+    Production, Counter, Weight, Time, Distance, Percent, Target, Factory, Truck,
+    Chemistry, Ph, Dosing, Agriculture, Environment, Grain, Dairy, Beverage, Recycling,
+    Safety, Warning, Siren, Radiation, Door, People,
+}
+
 public sealed record NumericCardWidget : WidgetConfig
 {
+    /// <summary>Projetos salvos antes desta opção não têm o campo e ficam sem ícone.</summary>
+    public ProcessIcon Icon { get; init; } = ProcessIcon.None;
     public AlarmLimits? Alarm { get; init; }
     public bool ShowTimestamp { get; init; } = true;
 
@@ -66,6 +84,24 @@ public sealed record GaugeWidget : WidgetConfig
     {
         if (Min >= Max) yield return "O mínimo do mostrador deve ser menor que o máximo.";
         if (Bands.Any(b => b.From >= b.To)) yield return "Há uma faixa de cor com início maior ou igual ao fim.";
+        if (Alarm is { Low: { } low, High: { } high } && low >= high)
+            yield return "O alarme mínimo deve ser menor que o máximo.";
+    }
+}
+
+/// <summary>Tanque que enche conforme a leitura. Min é o tanque vazio e Max é o cheio, na unidade da tag.</summary>
+public sealed record TankWidget : WidgetConfig
+{
+    public double Min { get; init; }
+    public double Max { get; init; } = 100;
+    public AlarmLimits? Alarm { get; init; }
+
+    public override string? CheckTag(TagConfig tag) =>
+        tag.DataType is TagDataType.Bool ? "O tanque precisa de uma tag numérica." : null;
+
+    public override IEnumerable<string> CheckOptions()
+    {
+        if (Min >= Max) yield return "O valor do tanque vazio deve ser menor que o do tanque cheio.";
         if (Alarm is { Low: { } low, High: { } high } && low >= high)
             yield return "O alarme mínimo deve ser menor que o máximo.";
     }

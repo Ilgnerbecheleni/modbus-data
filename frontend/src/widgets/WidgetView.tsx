@@ -4,6 +4,7 @@ import type { ModbusValue, TagConfig, WidgetConfig } from '../bridge/contracts';
 import { alarmState, catalogEntry, isCompatible, type AlarmState } from '../lib/catalog';
 import { formatNumber, formatTagValue, formatTime } from '../lib/format';
 import { history, tendency } from '../lib/history';
+import { PROCESS_ICONS } from '../lib/processIcons';
 import { NumberInput } from '../components/ui';
 import { call, confirm, useStore } from '../store';
 import { themeColors, useChart } from './useChart';
@@ -24,6 +25,7 @@ export function WidgetView({ widget, editing }: { widget: WidgetConfig; editing:
     switch (widget.type) {
       case 'numericCard': body = <NumericCard widget={widget} {...props} />; break;
       case 'gauge': body = <GaugeDial widget={widget} {...props} />; break;
+      case 'tank': body = <Tank widget={widget} {...props} />; break;
       case 'statusLed': body = <StatusLed widget={widget} {...props} />; break;
       case 'trend': body = <Trend widget={widget} {...props} />; break;
       case 'commandButton': body = <CommandButton widget={widget} {...props} />; break;
@@ -58,9 +60,16 @@ const TREND_ICON = { up: [ArrowUpRight, 'Subindo'], down: [ArrowDownRight, 'Cain
 
 function NumericCard({ widget, tag, value, alarm }: Props<'numericCard'>) {
   const [Icon, label] = TREND_ICON[tendency(history.get(tag.id, 60))];
+  const process = widget.icon === 'none' ? null : PROCESS_ICONS[widget.icon];
+  const color = alarm ? 'var(--crit)' : widget.color;
   return (
-    <div className="flex h-full flex-col justify-between">
-      <div className={`flex min-h-0 flex-1 items-center ${alarm ? 'text-crit-ink' : ''}`}>
+    <div className={`flex h-full flex-col justify-between ${process ? 'with-icon' : ''}`}>
+      <div className={`flex min-h-0 flex-1 items-center gap-[min(0.875rem,4cqw)] ${alarm ? 'text-crit-ink' : ''}`}>
+        {process && (
+          <span className="process-icon" role="img" aria-label={process.label} title={process.label} style={{ color, background: `color-mix(in srgb, ${color} 16%, transparent)` }}>
+            <process.icon />
+          </span>
+        )}
         <p className="flex items-baseline gap-2">
           <span className="widget-value font-mono font-medium tracking-tight">{formatNumber(value?.scaledValue, tag.decimalPlaces)}</span>
           <span className="text-base text-ink2">{tag.unit}</span>
@@ -107,6 +116,49 @@ function GaugeDial({ widget, tag, value, alarm }: Props<'gauge'>) {
     };
   }, [value, widget, tag, alarm]);
   return <div ref={element} className="h-full w-full" role="img" aria-label={`${tag.name}: ${formatTagValue(tag, value?.scaledValue)}`} />;
+}
+
+function Tank({ widget, tag, value, alarm }: Props<'tank'>) {
+  const { min, max } = widget;
+  const reading = value?.scaledValue ?? null;
+  const percent = (v: number) => ((v - min) / (max - min)) * 100;
+  const clamp = (v: number) => Math.min(100, Math.max(0, v));
+  const [Icon, label] = TREND_ICON[tendency(history.get(tag.id, 60))];
+  const color = alarm ? 'var(--crit)' : widget.color;
+  const limits = [['Hi', widget.alarm?.high], ['Lo', widget.alarm?.low]] as const;
+  return (
+    <div className="tank" role="img" aria-label={`${tag.name}: ${formatTagValue(tag, reading)}`}>
+      <div className="tank-drawing">
+        <div className="tank-vessel">
+          {reading !== null && (
+            <div className="tank-liquid" style={{ height: `${clamp(percent(reading))}%`, background: color }}>
+              {percent(reading) > 0 && <span className="tank-surface" style={{ background: `color-mix(in srgb, ${color} 65%, white)` }} />}
+            </div>
+          )}
+          <span className="tank-shine" />
+          {limits.map(([name, limit]) => limit !== null && limit !== undefined && limit >= min && limit <= max && (
+            <span key={name} className={`tank-limit tank-${name.toLowerCase()}`} style={{ bottom: `${percent(limit)}%` }}><b>{name}</b></span>
+          ))}
+        </div>
+        <div className="tank-scale">
+          {[0, 25, 50, 75, 100].map((mark) => {
+            const at = min + ((max - min) * mark) / 100;
+            return <span key={mark} className={mark % 50 ? 'tank-minor' : ''} style={{ bottom: `${mark}%` }}>{formatNumber(at, Number.isInteger(Number(at.toFixed(6))) ? 0 : 1)}</span>;
+          })}
+        </div>
+      </div>
+      <div className="tank-readout">
+        <p className={`flex items-baseline gap-1.5 ${alarm ? 'text-crit-ink' : ''}`}>
+          <span className="tank-value font-mono font-medium tracking-tight">{formatNumber(reading, tag.decimalPlaces)}</span>
+          <span className="text-ink2">{tag.unit}</span>
+        </p>
+        <p className="flex items-center gap-1.5 text-xs whitespace-nowrap text-ink3">
+          <Icon size={14} />{label}
+          {tag.unit !== '%' && reading !== null && max > min && <span className="font-mono text-ink2">{formatNumber(percent(reading), 0)} %</span>}
+        </p>
+      </div>
+    </div>
+  );
 }
 
 function StatusLed({ widget, value }: Props<'statusLed'>) {
