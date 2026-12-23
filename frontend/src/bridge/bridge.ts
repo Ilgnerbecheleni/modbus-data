@@ -11,6 +11,8 @@ declare global {
 }
 
 const TIMEOUT_MS = 45_000;
+/** Dependem de uma janela aberta para o usuário ou do tamanho do período: não há prazo certo. */
+const NO_TIMEOUT = new Set<keyof RequestMap>(['db.pickSqliteFile', 'history.query', 'history.list', 'history.export']);
 const webview = window.chrome?.webview;
 const pending = new Map<string, (response: BridgeResponse) => void>();
 const listeners = new Set<(event: BridgeEvent) => void>();
@@ -41,7 +43,7 @@ export function onEvent(listener: (event: BridgeEvent) => void) {
 export function request<K extends keyof RequestMap>(type: K, payload: RequestMap[K]['payload']): Promise<RequestMap[K]['result']> {
   return new Promise((resolve, reject) => {
     const id = crypto.randomUUID();
-    const timer = setTimeout(() => {
+    const timer = NO_TIMEOUT.has(type) ? undefined : setTimeout(() => {
       pending.delete(id);
       reject(new BridgeFailure({ code: 'internal', message: 'O programa não respondeu a tempo.', fields: null }));
     }, TIMEOUT_MS);

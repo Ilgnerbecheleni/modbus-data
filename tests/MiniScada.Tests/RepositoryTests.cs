@@ -79,6 +79,21 @@ public sealed class RepositoryTests : IDisposable
 
     [Theory]
     [MemberData(nameof(Providers))]
+    public async Task Leitura_aos_poucos_junta_as_tags_em_ordem_de_horario(DbProvider provider)
+    {
+        await using var repository = Create(provider);
+        await repository.InitializeAsync();
+        var id = Guid.NewGuid().ToString("N");
+        TagHistoryEntry Entry(string tag, int ms) => new(T0.AddMilliseconds(ms), $"{tag}_{id}", "400001", ms, ms, Quality.Good);
+        await repository.AddHistoryAsync([Entry("A", 0), Entry("A", 20), Entry("A", 40), Entry("B", 10), Entry("B", 30), Entry("C", 15)]);
+
+        var found = new List<TagHistoryEntry>();
+        await foreach (var entry in repository.StreamHistoryAsync([$"A_{id}", $"B_{id}"], T0, T0.AddMilliseconds(30))) found.Add(entry);
+        Assert.Equal([Entry("A", 0), Entry("B", 10), Entry("A", 20), Entry("B", 30)], found);
+    }
+
+    [Theory]
+    [MemberData(nameof(Providers))]
     public async Task Lote_com_erro_nao_deixa_metade_gravada(DbProvider provider)
     {
         await using var repository = Create(provider);

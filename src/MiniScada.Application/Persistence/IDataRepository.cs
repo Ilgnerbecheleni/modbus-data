@@ -25,6 +25,13 @@ public interface IDataRepository : IAsyncDisposable
     Task<IReadOnlyList<TagHistoryEntry>> GetHistoryAsync(
         string tagName, DateTimeOffset from, DateTimeOffset to, int limit = 1000, CancellationToken cancellationToken = default);
 
+    /// <summary>
+    /// Todos os registros do período, em ordem cronológica e lidos aos poucos.
+    /// <c>IAsyncEnumerable</c> é o equivalente do <c>async function*</c> do JavaScript.
+    /// </summary>
+    IAsyncEnumerable<TagHistoryEntry> StreamHistoryAsync(
+        IReadOnlyList<string> tagNames, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default);
+
     /// <summary>Os últimos comandos, do mais novo para o mais antigo.</summary>
     Task<IReadOnlyList<CommandAuditEntry>> GetRecentCommandsAsync(int limit = 100, CancellationToken cancellationToken = default);
 }

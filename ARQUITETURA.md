@@ -33,6 +33,9 @@ As versões ficam em `Directory.Packages.props`, e a versão do .NET em `Directo
 | Interface do banco | `Application/Persistence/IDataRepository.cs` |
 | Intervalo e deadband | `Application/Persistence/RecordingFilter.cs` |
 | Fila de gravação | `Application/Services/HistorianService.cs` |
+| Consulta e exportação do histórico | `Application/Services/HistoryService.cs` |
+| Resumo de milhões de pontos para o gráfico | `Application/History/SeriesReducer.cs` |
+| Formato do CSV | `Application/History/HistoryCsv.cs` |
 | Implementações dos bancos | `Infrastructure/Persistence/` |
 | Regra de alerta (limite, histerese) | `Domain/Alerts/AlertRule.cs` |
 | Quando o alerta dispara, repete e termina | `Application/Alerts/AlertEvaluator.cs` |
@@ -79,6 +82,9 @@ Há três envelopes. O `id` criado pela tela volta na resposta, o que permite us
 | `dashboard.save`, `dashboard.delete` | Criar, renomear, editar e excluir telas |
 | `db.save`, `db.test`, `db.pickSqliteFile` | Banco e teste de conexão |
 | `historian.save` | Liga a gravação e escolhe intervalo ou deadband |
+| `history.query` | Séries resumidas e estatísticas para o gráfico |
+| `history.list` | As 500 leituras mais recentes do período |
+| `history.export` | Salva em CSV todas as leituras do período |
 | `alert.saveEmail`, `alert.testEmail` | Servidor SMTP e e-mail de teste |
 | `alert.saveRule`, `alert.deleteRule` | Regras de alerta |
 | `audit.list` | Últimos comandos enviados |
@@ -103,6 +109,8 @@ Eventos: `tag.values`, `connection.status`, `historian.status`, `alert.status` e
 13. **Banco fora do ar não para o supervisório.** Os registros esperam na memória (até 50 mil leituras) e são gravados quando ele volta. Se o programa fechar antes disso, eles se perdem.
 14. **E-mail que falha espera na fila** (até 200 avisos) e é tentado de novo com intervalos de 30 s a 15 min, para a conta não ser bloqueada por insistência. Avisos acumulados viram uma mensagem só.
 15. **Leitura perdida não dispara nem encerra um alerta.** Sem leitura não dá para saber se a condição mudou, e a contagem do tempo de espera recomeça.
+16. **O gráfico do histórico é um resumo que preserva picos.** De cada faixa de tempo ficam a primeira, a menor, a maior e a última leitura. A tabela mostra leituras reais, e o CSV leva todas as do período.
+17. **Célula vazia no CSV significa sem leitura válida.** Repetir o valor anterior inventaria um dado.
 
 ## C# para quem vem do TypeScript
 
@@ -114,6 +122,7 @@ Eventos: `tag.values`, `connection.status`, `historian.status`, `alert.status` e
 | `double?` | `number \| null` |
 | `abstract record WidgetConfig` e filhos | união discriminada por `type` |
 | `valor is { } x` | `if (valor != null) { const x = valor }` |
+| `IAsyncEnumerable<T>` com `yield return` | `async function*` |
 | `out` em `TryToRaw` | devolver `{ ok, raw, error }` |
 
 A diferença principal: os tipos do TypeScript somem ao compilar, e os do C# continuam existindo em execução. Por isso um JSON com `"value": "10"` é recusado na leitura, sem precisar de uma biblioteca como o Zod.

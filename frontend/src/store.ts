@@ -3,7 +3,7 @@ import { BridgeFailure, onEvent, request } from './bridge/bridge';
 import type { AlertsView, AppState, DashboardLayout, LogEntry, ModbusValue, RequestMap, TagConfig } from './bridge/contracts';
 import { history } from './lib/history';
 
-export type Page = 'dashboards' | 'tags' | 'alerts' | 'settings' | 'logs';
+export type Page = 'dashboards' | 'history' | 'tags' | 'alerts' | 'settings' | 'logs';
 export interface Toast { id: number; kind: 'ok' | 'error'; text: string }
 export interface Confirmation { title: string; text: string; action: string; danger?: boolean; resolve(answer: boolean): void }
 

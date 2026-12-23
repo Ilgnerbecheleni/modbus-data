@@ -156,6 +156,24 @@ export interface ConnectionTestResult {
   hint: string | null;
 }
 
+// ---------- Consulta do histórico ----------
+export interface HistoryQuery {
+  tagIds: string[];
+  /** ISO 8601 */
+  from: string;
+  to: string;
+}
+/** Uma por tag. Os pontos são resumidos; as estatísticas usam todas as leituras. */
+export interface HistorySeries {
+  tagId: string;
+  /** t em milissegundos desde 1970; v nulo interrompe a linha. */
+  points: { t: number; v: number | null }[];
+  stats: { count: number; min: number; max: number; average: number } | null;
+}
+export interface HistoryReading { tagId: string; timestamp: string; value: number | null; quality: Quality }
+export type CsvLayout = 'tagPerColumn' | 'readingPerRow';
+export type CsvFormat = 'brazilian' | 'international';
+
 // ---------- Alertas por e-mail ----------
 export type AlertCondition = 'above' | 'below' | 'on' | 'off';
 export type SmtpSecurity = 'startTls' | 'tls' | 'none';
@@ -250,6 +268,10 @@ export interface RequestMap {
   'db.test': { payload: DbConfigInput; result: ConnectionTestResult };
   'db.pickSqliteFile': { payload: null; result: { filePath: string | null } };
   'historian.save': { payload: HistorianConfig; result: HistorianConfig };
+  'history.query': { payload: HistoryQuery; result: HistorySeries[] };
+  'history.list': { payload: HistoryQuery; result: HistoryReading[] };
+  /** Abre a janela de salvar; filePath é nulo quando o usuário cancela. */
+  'history.export': { payload: HistoryQuery & { layout: CsvLayout; format: CsvFormat }; result: { filePath: string | null; rows: number } };
   'alert.saveEmail': { payload: EmailConfigInput; result: EmailConfigView };
   /** Envia uma mensagem de verdade aos destinatários informados. */
   'alert.testEmail': { payload: EmailConfigInput; result: EmailTestResult };

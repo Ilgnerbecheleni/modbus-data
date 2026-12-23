@@ -30,6 +30,8 @@ public interface IProjectStore
 public interface IFilePicker
 {
     Task<string?> PickSqliteFileAsync();
+    /// <summary>Nulo quando o usuário cancela.</summary>
+    Task<string?> PickCsvFileAsync(string suggestedName);
 }
 
 /// <summary>CLP simulado, para experimentar o sistema sem equipamento.</summary>

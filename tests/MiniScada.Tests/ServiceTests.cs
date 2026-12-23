@@ -30,7 +30,13 @@ public sealed class ServiceTests : IAsyncDisposable
         public string Unprotect(string cipher) => Protect(cipher);
     }
 
-    private sealed class NoPicker : IFilePicker { public Task<string?> PickSqliteFileAsync() => Task.FromResult<string?>(null); }
+    private sealed class FakePicker : IFilePicker
+    {
+        public string? CsvPath { get; set; }
+        public Task<string?> PickSqliteFileAsync() => Task.FromResult<string?>(null);
+        public Task<string?> PickCsvFileAsync(string suggestedName) => Task.FromResult(CsvPath);
+    }
+    private readonly FakePicker _files = new();
 
     private async Task Open()
     {
@@ -38,7 +44,7 @@ public sealed class ServiceTests : IAsyncDisposable
             new JsonProjectStore(_folder, new ReversedSecrets(), _log), new DataRepositoryFactory(_folder), new PlantSimulator(),
             new ModbusEngine(_ => new FluentModbusTransport(), _log, TimeProvider.System), new HistorianService(_log, TimeProvider.System),
             new AlertService(new MailKitEmailSender(), _log, TimeProvider.System), _log);
-        _router = new BridgeRouter(_service, new NoPicker(), _log);
+        _router = new BridgeRouter(_service, _files, _log);
         await _service.InitializeAsync();
     }
 
@@ -94,6 +100,41 @@ public sealed class ServiceTests : IAsyncDisposable
         await Open(); // reabrir traz tudo de volta e conecta sozinho
         Assert.Single(_service.GetState().Dashboards);
         await Until(() => Task.FromResult(_service.GetState().Status.Status is ConnectionStatus.Online), "conectar ao abrir");
+    }
+
+    [Fact]
+    public async Task Historico_e_consultado_e_exportado_em_csv()
+    {
+        await Open();
+        await Send("historian.save", new HistorianConfig { Enabled = true, IntervalMs = 100 });
+        await Send("demo.load");
+        var ids = _service.GetState().Tags.Where(t => t.Name is "Temperatura" or "Bomba").Select(t => t.Id).ToList();
+        HistoryQuery Period() => new(ids, DateTimeOffset.UtcNow.AddMinutes(-5), DateTimeOffset.UtcNow);
+        await Until(async () => await Send("history.list", Period()) is var r && Ok(r) && r.GetProperty("payload").GetArrayLength() >= 6, "gravar leituras");
+
+        var series = (await Send("history.query", Period())).GetProperty("payload");
+        Assert.Equal(2, series.GetArrayLength());
+        Assert.All(series.EnumerateArray(), s => Assert.True(s.GetProperty("stats").GetProperty("count").GetInt64() >= 3));
+
+        var export = new HistoryExport(ids, Period().From, Period().To, CsvLayout.TagPerColumn, CsvFormat.Brazilian);
+        Assert.Equal(JsonValueKind.Null, (await Send("history.export", export)).GetProperty("payload").GetProperty("filePath").ValueKind);
+
+        _files.CsvPath = Path.Combine(_folder, "saida.csv");
+        Assert.True(Ok(await Send("history.export", export)));
+        var bytes = File.ReadAllBytes(_files.CsvPath);
+        Assert.Equal([0xEF, 0xBB, 0xBF], bytes.Take(3));
+        var lines = File.ReadAllLines(_files.CsvPath);
+        Assert.Equal("Data/hora;Milissegundos;Bomba;Temperatura (°C)", lines[0]);
+        Assert.Matches(@"^\d\d/\d\d/\d{4} \d\d:\d\d:\d\d;\d{1,3};[01];\d+(,\d+)?$", lines[1]);
+
+        // Sem leituras no período, o arquivo anterior fica intacto e nada sobra na pasta.
+        var empty = export with { From = DateTimeOffset.UnixEpoch, To = DateTimeOffset.UnixEpoch.AddDays(1) };
+        Assert.Equal("notFound", Code(await Send("history.export", empty)));
+        Assert.Equal(bytes, File.ReadAllBytes(_files.CsvPath));
+        Assert.Empty(Directory.GetFiles(_folder, "*.tmp"));
+
+        Assert.Equal("validation", Code(await Send("history.query", Period() with { TagIds = [] })));
+        Assert.Equal("validation", Code(await Send("history.query", Period() with { To = DateTimeOffset.UnixEpoch })));
     }
 
     [Fact]
@@ -219,6 +260,7 @@ public sealed class ServiceTests : IAsyncDisposable
         public Task AddHistoryAsync(IReadOnlyCollection<TagHistoryEntry> entries, CancellationToken cancellationToken) { Check(); return Task.CompletedTask; }
         public Task<ConnectionTestResult> TestConnectionAsync(CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<IReadOnlyList<TagHistoryEntry>> GetHistoryAsync(string tagName, DateTimeOffset from, DateTimeOffset to, int limit, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public IAsyncEnumerable<TagHistoryEntry> StreamHistoryAsync(IReadOnlyList<string> tagNames, DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<IReadOnlyList<CommandAuditEntry>> GetRecentCommandsAsync(int limit, CancellationToken cancellationToken) => throw new NotSupportedException();
         public ValueTask DisposeAsync() => ValueTask.CompletedTask;
     }
