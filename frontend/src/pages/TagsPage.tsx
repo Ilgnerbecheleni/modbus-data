@@ -47,7 +47,7 @@ export function TagsPage() {
   const shown = tags.filter((t) => `${t.name} ${t.description ?? ''} ${reference(t)}`.toLowerCase().includes(filter.toLowerCase()));
 
   async function remove(tag: TagConfig) {
-    if (!(await confirm({ title: 'Excluir tag?', text: `Os widgets que usam "${tag.name}" ficarão sem valor. O histórico gravado continua no banco.`, action: 'Excluir', danger: true }))) return;
+    if (!(await confirm({ title: 'Excluir tag?', text: `Os widgets que usam "${tag.name}" ficarão sem valor, e os alertas dela deixarão de funcionar. O histórico gravado continua no banco.`, action: 'Excluir', danger: true }))) return;
     if (await call('tag.delete', { id: tag.id })) actions.setTags(tags.filter((t) => t.id !== tag.id));
   }
 

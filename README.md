@@ -26,6 +26,19 @@ Na primeira abertura, clique em **Carregar demonstração**. O programa liga um 
 
 As configurações e o banco SQLite ficam em `%LOCALAPPDATA%\MiniScada`.
 
+## Receber alertas por e-mail
+
+1. Em **Alertas**, aba **Servidor SMTP**, informe o servidor, o login e os destinatários, e clique em **Enviar e-mail de teste**.
+2. Ligue **Enviar alertas por e-mail** e salve.
+3. Na aba **Regras**, crie um alerta: a tag, a condição e quanto tempo esperar antes de avisar.
+
+| Provedor | Servidor | Porta | Observação |
+|---|---|---|---|
+| Gmail | `smtp.gmail.com` | 587 (STARTTLS) ou 465 (TLS direto) | Exige uma [senha de app](https://support.google.com/accounts/answer/185833) |
+| Microsoft 365 | `smtp.office365.com` | 587 (STARTTLS) | A Microsoft está [desativando o login com senha](https://techcommunity.microsoft.com/blog/exchange/updated-exchange-online-smtp-auth-basic-authentication-deprecation-timeline/4489835), e este programa não usa OAuth. Prefira outro servidor. |
+
+Os alertas só funcionam com o programa aberto e conectado ao CLP. Se a conexão com o CLP cair, nenhum e-mail avisa a queda.
+
 > Este programa não substitui intertravamentos e paradas de emergência, que devem existir no CLP e no circuito elétrico.
 
 ## Gerar o executável

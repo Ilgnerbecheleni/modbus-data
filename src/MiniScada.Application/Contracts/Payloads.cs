@@ -15,6 +15,7 @@ public sealed record AppState(
     DbConfigView Database,
     HistorianConfig Historian,
     HistorianStatus HistorianStatus,
+    AlertsView Alerts,
     IReadOnlyList<LogEntry> Logs);
 
 public enum HistorianState { Disabled, Recording, Error }
@@ -25,7 +26,7 @@ public sealed record HistorianStatus(HistorianState State, string? Message, int 
 /// <summary>audit.list.</summary>
 public sealed record AuditQuery(int Limit);
 
-/// <summary>Usado por tag.delete e dashboard.delete.</summary>
+/// <summary>Usado por tag.delete, dashboard.delete e alert.deleteRule.</summary>
 public sealed record DeleteById(Guid Id);
 
 /// <summary>command.write. Valor em unidade de engenharia; Bool usa 0 ou 1.</summary>

@@ -1,21 +1,11 @@
 import { CircleCheck, CircleX, FolderOpen, PlugZap, Power, PowerOff, Save } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import type { ConnectionTestResult, DbConfigInput, DbProvider, HistorianConfig, ModbusConnectionConfig } from '../bridge/contracts';
-import { Button, NumberField, PageHeader, Segmented, SelectField, Switch, TextField } from '../components/ui';
+import { Button, Card, NumberField, PageHeader, Segmented, SelectField, Switch, TextField } from '../components/ui';
 import { formatNumber } from '../lib/format';
 import { call, toast, useStore } from '../store';
 
 const same = (a: unknown, b: unknown) => JSON.stringify(a) === JSON.stringify(b);
-
-function Card({ title, text, children, footer }: { title: string; text: string; children: ReactNode; footer: ReactNode }) {
-  return (
-    <section className="rounded-xl border border-line bg-panel">
-      <header className="px-5 pt-4"><h2 className="text-base font-semibold">{title}</h2><p className="text-ink2">{text}</p></header>
-      <div className="flex flex-col gap-4 p-5">{children}</div>
-      <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3">{footer}</footer>
-    </section>
-  );
-}
 
 export function SettingsPage() {
   return (

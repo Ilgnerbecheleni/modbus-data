@@ -1,6 +1,8 @@
 using System.Windows.Forms;
+using MiniScada.Application.Alerts;
 using MiniScada.Application.Modbus;
 using MiniScada.Application.Services;
+using MiniScada.Infrastructure.Email;
 using MiniScada.Infrastructure.Modbus;
 using MiniScada.Infrastructure.Persistence;
 using MiniScada.Infrastructure.Projects;
@@ -41,6 +43,7 @@ internal static class Program
             new PlantSimulator(),
             new ModbusEngine(_ => new FluentModbusTransport(), log, time),
             new HistorianService(log, time),
+            new AlertService(new MailKitEmailSender(), log, time),
             log);
         return (scada, new BridgeRouter(scada, files, log));
     }

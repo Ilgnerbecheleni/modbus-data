@@ -174,6 +174,50 @@ export interface HistoryReading { tagId: string; timestamp: string; value: numbe
 export type CsvLayout = 'tagPerColumn' | 'readingPerRow';
 export type CsvFormat = 'brazilian' | 'international';
 
+// ---------- Alertas por e-mail ----------
+export type AlertCondition = 'above' | 'below' | 'on' | 'off';
+export type SmtpSecurity = 'startTls' | 'tls' | 'none';
+
+export interface AlertRule {
+  id: string;
+  name: string;
+  tagId: string;
+  condition: AlertCondition;
+  /** Só para above e below. */
+  limit: number;
+  /** Quanto o valor precisa voltar além do limite para o alerta terminar. */
+  hysteresis: number;
+  delaySeconds: number;
+  /** 0 envia uma vez só. */
+  repeatMinutes: number;
+  notifyOnReturn: boolean;
+  enabled: boolean;
+}
+
+interface EmailConfigBase {
+  enabled: boolean;
+  host: string;
+  port: number;
+  security: SmtpSecurity;
+  username: string;
+  fromAddress: string;
+  fromName: string;
+  recipients: string[];
+}
+export type EmailConfigView = EmailConfigBase & { hasPassword: boolean };
+/** password: null mantém a senha já salva. */
+export type EmailConfigInput = EmailConfigBase & { password: string | null };
+
+export interface AlertStatus {
+  activeRules: string[];
+  /** Avisos esperando o servidor SMTP voltar. */
+  pending: number;
+  lastSentAt: string | null;
+  lastError: string | null;
+}
+export interface AlertsView { email: EmailConfigView; rules: AlertRule[]; status: AlertStatus }
+export interface EmailTestResult { success: boolean; hint: string | null; errorMessage: string | null }
+
 // ---------- Demais payloads ----------
 export interface AppState {
   connection: ModbusConnectionConfig;
@@ -184,6 +228,7 @@ export interface AppState {
   database: DbConfigView;
   historian: HistorianConfig;
   historianStatus: HistorianStatus;
+  alerts: AlertsView;
   logs: LogEntry[];
 }
 export interface HistorianStatus {
@@ -227,6 +272,11 @@ export interface RequestMap {
   'history.list': { payload: HistoryQuery; result: HistoryReading[] };
   /** Abre a janela de salvar; filePath é nulo quando o usuário cancela. */
   'history.export': { payload: HistoryQuery & { layout: CsvLayout; format: CsvFormat }; result: { filePath: string | null; rows: number } };
+  'alert.saveEmail': { payload: EmailConfigInput; result: EmailConfigView };
+  /** Envia uma mensagem de verdade aos destinatários informados. */
+  'alert.testEmail': { payload: EmailConfigInput; result: EmailTestResult };
+  'alert.saveRule': { payload: AlertRule; result: AlertRule };
+  'alert.deleteRule': { payload: { id: string }; result: null };
   'audit.list': { payload: { limit: number }; result: CommandAuditEntry[] };
   /** Cria tags e telas de exemplo e liga o CLP simulado. Só em projeto vazio. */
   'demo.load': { payload: null; result: AppState };
@@ -235,6 +285,7 @@ export interface RequestMap {
 export interface EventMap {
   'tag.values': { values: ModbusValue[] };
   'connection.status': ConnectionStatusChanged;
+  'alert.status': AlertStatus;
   'log.entry': LogEntry;
   'historian.status': HistorianStatus;
 }

@@ -1,6 +1,7 @@
 using System.Text.Json;
 using MiniScada.Application.Contracts;
 using MiniScada.Application.Serialization;
+using MiniScada.Domain.Alerts;
 using MiniScada.Domain.Dashboards;
 using MiniScada.Domain.Modbus;
 using MiniScada.Domain.Storage;
@@ -40,6 +41,10 @@ public sealed class BridgeRouter
             [R.HistoryQuery] = async (request, token) => await scada.History.QueryAsync(Payload<HistoryQuery>(request), token),
             [R.HistoryList] = async (request, token) => await scada.History.ListAsync(Payload<HistoryQuery>(request), token),
             [R.HistoryExport] = async (request, token) => await scada.History.ExportAsync(Payload<HistoryExport>(request), files, token),
+            [R.AlertSaveEmail] = Run<EmailConfigInput, EmailConfigView>(scada.SaveEmailAsync),
+            [R.AlertTestEmail] = async (request, token) => await scada.TestEmailAsync(Payload<EmailConfigInput>(request), token),
+            [R.AlertSaveRule] = Run<AlertRule, AlertRule>(scada.SaveAlertRuleAsync),
+            [R.AlertDeleteRule] = Run<DeleteById>(p => scada.DeleteAlertRuleAsync(p.Id)),
             [R.AuditList] = async (request, token) => await scada.GetAuditAsync(Payload<AuditQuery>(request).Limit, token),
             [R.DemoLoad] = Run(scada.LoadDemoAsync),
         };
