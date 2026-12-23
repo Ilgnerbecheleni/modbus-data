@@ -12,7 +12,7 @@ public sealed record AlarmLimits(double? Low, double? High);
 public sealed record GaugeBand(double From, double To, string Color);
 
 /// <summary>
-/// Base dos 7 widgets. Faz o papel de uma união discriminada do TypeScript:
+/// Base de todos os widgets. Faz o papel de uma união discriminada do TypeScript:
 /// no JSON, o campo "type" diz qual classe concreta deve ser criada.
 /// </summary>
 public abstract record WidgetConfig
@@ -66,6 +66,24 @@ public sealed record GaugeWidget : WidgetConfig
     {
         if (Min >= Max) yield return "O mínimo do mostrador deve ser menor que o máximo.";
         if (Bands.Any(b => b.From >= b.To)) yield return "Há uma faixa de cor com início maior ou igual ao fim.";
+        if (Alarm is { Low: { } low, High: { } high } && low >= high)
+            yield return "O alarme mínimo deve ser menor que o máximo.";
+    }
+}
+
+/// <summary>Tanque que enche conforme a leitura. Min é o tanque vazio e Max é o cheio, na unidade da tag.</summary>
+public sealed record TankWidget : WidgetConfig
+{
+    public double Min { get; init; }
+    public double Max { get; init; } = 100;
+    public AlarmLimits? Alarm { get; init; }
+
+    public override string? CheckTag(TagConfig tag) =>
+        tag.DataType is TagDataType.Bool ? "O tanque precisa de uma tag numérica." : null;
+
+    public override IEnumerable<string> CheckOptions()
+    {
+        if (Min >= Max) yield return "O valor do tanque vazio deve ser menor que o do tanque cheio.";
         if (Alarm is { Low: { } low, High: { } high } && low >= high)
             yield return "O alarme mínimo deve ser menor que o máximo.";
     }

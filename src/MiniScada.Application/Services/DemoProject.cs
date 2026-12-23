@@ -34,7 +34,7 @@ public static class DemoProject
                 Bands = [new(0, 8, "#0aac23"), new(8, 10, "#fbb315"), new(10, 12, "#dc3c3d")], Alarm = new(null, 10),
             },
             new TrendWidget { Title = "Temperatura", TagId = temperature.Id, Position = new(6, 0, 6, 3), Color = "#e76624", MaxPoints = 240 },
-            new NumericCardWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 3, 3, 2), Color = "#338ced", Alarm = new(20, 90) },
+            new TankWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 3, 3, 2), Color = "#338ced", Alarm = new(20, 90) },
             new NumericCardWidget { Title = "Corrente do motor", TagId = current.Id, Position = new(3, 3, 3, 2), Color = "#9887ef", Alarm = new(null, 18) },
             new TrendWidget { Title = "Nível do tanque", TagId = level.Id, Position = new(0, 7, 9, 2), Color = "#338ced", MaxPoints = 240, Alarm = new(20, 90) },
             new StatusLedWidget { Title = "Bomba", TagId = running.Id, Position = new(8, 3, 2, 2), OnText = "Em marcha", OffText = "Parada" },

@@ -25,7 +25,7 @@ As versões ficam em `Directory.Packages.props`, e a versão do .NET em `Directo
 | Assunto | Arquivo |
 |---|---|
 | Cadastro e escala de uma tag | `Domain/Tags/TagConfig.cs` |
-| Os 7 widgets | `Domain/Dashboards/Widgets.cs` e `frontend/src/widgets/WidgetView.tsx` |
+| Os widgets | `Domain/Dashboards/Widgets.cs` e `frontend/src/widgets/WidgetView.tsx` |
 | Leitura, escrita, pulso e reconexão | `Application/Modbus/ModbusEngine.cs` |
 | Prioridade da escrita (`SemaphoreSlim`) | `Application/Modbus/PriorityGate.cs` |
 | Float32, Int32 e troca de bytes | `Application/Modbus/RegisterCodec.cs` |

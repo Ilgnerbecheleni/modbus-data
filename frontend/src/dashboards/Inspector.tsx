@@ -22,8 +22,8 @@ export function Inspector({ widget, tags, onChange }: { widget: WidgetConfig; ta
 
       {'min' in widget && (
         <div className="grid grid-cols-2 gap-3">
-          <NumberField label="Mínimo" value={widget.min} onChange={(min) => patch({ min })} />
-          <NumberField label="Máximo" value={widget.max} onChange={(max) => patch({ max })} error={widget.max <= widget.min ? 'Menor que o mínimo' : undefined} />
+          <NumberField label={widget.type === 'tank' ? 'Vazio' : 'Mínimo'} value={widget.min} onChange={(min) => patch({ min })} />
+          <NumberField label={widget.type === 'tank' ? 'Cheio' : 'Máximo'} value={widget.max} onChange={(max) => patch({ max })} error={widget.max <= widget.min ? (widget.type === 'tank' ? 'Deve ser maior que o vazio' : 'Menor que o mínimo') : undefined} />
         </div>
       )}
 

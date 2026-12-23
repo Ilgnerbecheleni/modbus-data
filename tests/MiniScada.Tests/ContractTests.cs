@@ -20,6 +20,7 @@ public class ContractTests
         [
             new NumericCardWidget { Position = Pos, Alarm = new(10, 90) },
             new GaugeWidget { Position = Pos, Bands = [new(0, 60, "#22c55e"), new(60, 100, "#ef4444")] },
+            new TankWidget { Position = Pos, Max = 5000, Alarm = new(500, 4500) },
             new StatusLedWidget { Position = Pos },
             new TrendWidget { Position = Pos },
             new CommandButtonWidget { Position = Pos },
@@ -32,7 +33,7 @@ public class ContractTests
     private static string Write<T>(T value) => JsonSerializer.Serialize(value, ScadaJson.Options);
 
     [Fact]
-    public void Os_sete_widgets_sobrevivem_a_ida_e_volta()
+    public void Todos_os_widgets_sobrevivem_a_ida_e_volta()
     {
         var json = Write(AllWidgets);
         var back = Parse<DashboardLayout>(json)!;
@@ -69,6 +70,18 @@ public class ContractTests
         var tag = new TagConfig { Name = "Motor", Address = 0, ReadFunction = ReadFunction.Coil, DataType = TagDataType.Bool };
         var screen = AllWidgets with { Widgets = [new ToggleSwitchWidget { Position = Pos, TagId = tag.Id }] };
         Assert.Single(screen.Validate(new Dictionary<Guid, TagConfig> { [tag.Id] = tag }));
+    }
+
+    [Fact]
+    public void Tanque_recusa_tag_bool_e_escala_ou_alarme_invertidos()
+    {
+        var tag = new TagConfig { Name = "Boia", Address = 0, ReadFunction = ReadFunction.Coil, DataType = TagDataType.Bool };
+        var tank = new TankWidget { Position = Pos };
+        Assert.NotNull(tank.CheckTag(tag));
+        Assert.Null(tank.CheckTag(tag with { ReadFunction = ReadFunction.InputRegister, DataType = TagDataType.UInt16 }));
+        Assert.Empty(tank.CheckOptions());
+        Assert.Single((tank with { Min = 100, Max = 0 }).CheckOptions());
+        Assert.Single((tank with { Alarm = new(90, 20) }).CheckOptions());
     }
 
     [Fact]

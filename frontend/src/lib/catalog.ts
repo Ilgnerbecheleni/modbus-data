@@ -1,4 +1,4 @@
-import { Activity, CircleDot, Gauge, Hash, MousePointerClick, SlidersHorizontal, ToggleRight, type LucideIcon } from 'lucide-react';
+import { Activity, CircleDot, Cylinder, Gauge, Hash, MousePointerClick, SlidersHorizontal, ToggleRight, type LucideIcon } from 'lucide-react';
 import type { AlarmLimits, DashboardLayout, GridPosition, ModbusValue, TagConfig, WidgetConfig } from '../bridge/contracts';
 
 export type WidgetType = WidgetConfig['type'];
@@ -10,6 +10,7 @@ interface CatalogEntry { type: WidgetType; name: string; hint: string; icon: Luc
 export const CATALOG: CatalogEntry[] = [
   { type: 'numericCard', name: 'Card numérico', hint: 'Valor, tendência e alarme', icon: Hash, group: 'Visualização', w: 3, h: 2 },
   { type: 'gauge', name: 'Manômetro', hint: 'Mostrador com faixas', icon: Gauge, group: 'Visualização', w: 3, h: 4 },
+  { type: 'tank', name: 'Tanque', hint: 'Nível com alarme', icon: Cylinder, group: 'Visualização', w: 3, h: 3 },
   { type: 'statusLed', name: 'Sinaleiro', hint: 'Ligado ou desligado', icon: CircleDot, group: 'Visualização', w: 3, h: 2 },
   { type: 'trend', name: 'Tendência', hint: 'Linha em tempo real', icon: Activity, group: 'Visualização', w: 6, h: 3 },
   { type: 'commandButton', name: 'Botão', hint: 'Pulso ou retentivo', icon: MousePointerClick, group: 'Controle', w: 3, h: 2 },
@@ -27,7 +28,7 @@ export function isCompatible(type: WidgetType, tag: TagConfig) {
     case 'commandButton': return writable;
     case 'toggleSwitch': return writable && bool;
     case 'setpoint': return writable && !bool;
-    case 'gauge': case 'trend': case 'numericCard': return !bool;
+    case 'gauge': case 'tank': case 'trend': case 'numericCard': return !bool;
   }
 }
 
@@ -38,6 +39,7 @@ export function createWidget(type: WidgetType, position: GridPosition, tag?: Tag
   switch (type) {
     case 'numericCard': return { ...base, type, alarm: null, showTimestamp: true };
     case 'gauge': return { ...base, type, min, max, bands: suggestBands(min, max), alarm: null };
+    case 'tank': return { ...base, type, min, max, alarm: null };
     case 'statusLed': return { ...base, type, onText: 'Ligado', offText: 'Parado', onColor: '#0aac23', offColor: '#6f7a80' };
     case 'trend': return { ...base, type, maxPoints: 240, alarm: null };
     case 'commandButton': return { ...base, type, mode: 'pulse', onValue: 1, offValue: 0, pulseMs: 500, requireConfirmation: false };

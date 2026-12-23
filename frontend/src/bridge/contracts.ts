@@ -84,6 +84,8 @@ interface ControlBase extends WidgetBase { requireConfirmation: boolean }
 export type WidgetConfig =
   | (WidgetBase & { type: 'numericCard'; alarm: AlarmLimits | null; showTimestamp: boolean })
   | (WidgetBase & { type: 'gauge'; min: number; max: number; bands: GaugeBand[]; alarm: AlarmLimits | null })
+  /** min é o tanque vazio e max é o cheio, na unidade da tag. */
+  | (WidgetBase & { type: 'tank'; min: number; max: number; alarm: AlarmLimits | null })
   | (WidgetBase & { type: 'statusLed'; onText: string; offText: string; onColor: string; offColor: string })
   | (WidgetBase & { type: 'trend'; maxPoints: number; alarm: AlarmLimits | null })
   | (ControlBase & { type: 'commandButton'; mode: 'pulse' | 'latched'; onValue: number; offValue: number; pulseMs: number })
