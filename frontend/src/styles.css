@@ -56,6 +56,10 @@ input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--cr
 .widget { container-type: size; }
 @container (max-width: 150px) { .wide-only { display: none; } }
 .widget-value { font-size: clamp(1.25rem, min(34cqh, 15cqw), 4.5rem); line-height: 1; }
+/* Com ícone, o número cede um pouco de largura para os dois caberem em card estreito. */
+.with-icon .widget-value { font-size: clamp(1.25rem, min(34cqh, 12cqw), 4.5rem); }
+.process-icon { display: grid; flex-shrink: 0; place-items: center; width: min(52cqh, 19cqw, 5.5rem); aspect-ratio: 1; border-radius: 24%; }
+.process-icon svg { width: 62%; height: 62%; }
 
 /* Tanque: desenho ao lado do valor em card largo, e acima dele em card alto. */
 .tank { display: flex; height: 100%; align-items: center; gap: min(1.25rem, 5cqw); }

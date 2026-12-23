@@ -4,6 +4,7 @@ import type { ModbusValue, TagConfig, WidgetConfig } from '../bridge/contracts';
 import { alarmState, catalogEntry, isCompatible, type AlarmState } from '../lib/catalog';
 import { formatNumber, formatTagValue, formatTime } from '../lib/format';
 import { history, tendency } from '../lib/history';
+import { PROCESS_ICONS } from '../lib/processIcons';
 import { NumberInput } from '../components/ui';
 import { call, confirm, useStore } from '../store';
 import { themeColors, useChart } from './useChart';
@@ -59,9 +60,16 @@ const TREND_ICON = { up: [ArrowUpRight, 'Subindo'], down: [ArrowDownRight, 'Cain
 
 function NumericCard({ widget, tag, value, alarm }: Props<'numericCard'>) {
   const [Icon, label] = TREND_ICON[tendency(history.get(tag.id, 60))];
+  const process = widget.icon === 'none' ? null : PROCESS_ICONS[widget.icon];
+  const color = alarm ? 'var(--crit)' : widget.color;
   return (
-    <div className="flex h-full flex-col justify-between">
-      <div className={`flex min-h-0 flex-1 items-center ${alarm ? 'text-crit-ink' : ''}`}>
+    <div className={`flex h-full flex-col justify-between ${process ? 'with-icon' : ''}`}>
+      <div className={`flex min-h-0 flex-1 items-center gap-[min(0.875rem,4cqw)] ${alarm ? 'text-crit-ink' : ''}`}>
+        {process && (
+          <span className="process-icon" role="img" aria-label={process.label} title={process.label} style={{ color, background: `color-mix(in srgb, ${color} 16%, transparent)` }}>
+            <process.icon />
+          </span>
+        )}
         <p className="flex items-baseline gap-2">
           <span className="widget-value font-mono font-medium tracking-tight">{formatNumber(value?.scaledValue, tag.decimalPlaces)}</span>
           <span className="text-base text-ink2">{tag.unit}</span>

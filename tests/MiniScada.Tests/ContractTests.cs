@@ -18,7 +18,7 @@ public class ContractTests
         Name = "Caldeira",
         Widgets =
         [
-            new NumericCardWidget { Position = Pos, Alarm = new(10, 90) },
+            new NumericCardWidget { Position = Pos, Icon = ProcessIcon.Humidity, Alarm = new(10, 90) },
             new GaugeWidget { Position = Pos, Bands = [new(0, 60, "#22c55e"), new(60, 100, "#ef4444")] },
             new TankWidget { Position = Pos, Max = 5000, Alarm = new(500, 4500) },
             new StatusLedWidget { Position = Pos },
@@ -47,6 +47,22 @@ public class ContractTests
     {
         var widget = Parse<WidgetConfig>("""{"title":"Pressão","position":{"x":0,"y":0,"w":2,"h":2},"max":16,"type":"gauge"}""");
         Assert.Equal(16, Assert.IsType<GaugeWidget>(widget).Max);
+    }
+
+    [Fact]
+    public void Card_salvo_antes_dos_icones_abre_sem_icone()
+    {
+        var widget = Parse<WidgetConfig>("""{"type":"numericCard","title":"Corrente","position":{"x":0,"y":0,"w":3,"h":2}}""");
+        Assert.Equal(ProcessIcon.None, Assert.IsType<NumericCardWidget>(widget).Icon);
+    }
+
+    [Fact]
+    public void Icones_sao_iguais_no_TypeScript()
+    {
+        var source = File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "contracts.ts"));
+        var body = Regex.Match(source, "type ProcessIcon =(.*?);", RegexOptions.Singleline).Groups[1].Value;
+        var typescript = Regex.Matches(body, @"'(\w+)'").Select(m => m.Groups[1].Value);
+        Assert.Equal(Enum.GetValues<ProcessIcon>().Select(icon => Write(icon).Trim('"')).Order(), typescript.Order());
     }
 
     [Theory]

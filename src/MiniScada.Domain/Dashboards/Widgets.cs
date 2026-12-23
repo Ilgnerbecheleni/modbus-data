@@ -43,8 +43,26 @@ public abstract record ControlWidget : WidgetConfig
         tag.Access is TagAccess.ReadWrite ? null : $"A tag '{tag.Name}' é somente leitura e não pode ser comandada.";
 }
 
+/// <summary>
+/// Grandeza ou equipamento que o card representa. O Domain guarda o significado;
+/// qual desenho usar é decisão da tela (processIcons.ts).
+/// </summary>
+public enum ProcessIcon
+{
+    None,
+    Humidity, Temperature, Thermometer, Cooling, Wind, Light, Rain, Sound,
+    Electricity, Energy, Battery, Solar, Lamp, Frequency,
+    Pressure, Level, Flow, Volume, Water, Fuel, Gas, Steam, Filter,
+    Motor, Fan, Speed, Vibration, Heater, Robot, Maintenance,
+    Production, Counter, Weight, Time, Distance, Percent, Target, Factory, Truck,
+    Chemistry, Ph, Dosing, Agriculture, Environment, Grain, Dairy, Beverage, Recycling,
+    Safety, Warning, Siren, Radiation, Door, People,
+}
+
 public sealed record NumericCardWidget : WidgetConfig
 {
+    /// <summary>Projetos salvos antes desta opção não têm o campo e ficam sem ícone.</summary>
+    public ProcessIcon Icon { get; init; } = ProcessIcon.None;
     public AlarmLimits? Alarm { get; init; }
     public bool ShowTimestamp { get; init; } = true;
 

@@ -1,5 +1,6 @@
 import { Activity, CircleDot, Cylinder, Gauge, Hash, MousePointerClick, SlidersHorizontal, ToggleRight, type LucideIcon } from 'lucide-react';
 import type { AlarmLimits, DashboardLayout, GridPosition, ModbusValue, TagConfig, WidgetConfig } from '../bridge/contracts';
+import { suggestIcon } from './processIcons';
 
 export type WidgetType = WidgetConfig['type'];
 
@@ -37,7 +38,7 @@ export function createWidget(type: WidgetType, position: GridPosition, tag?: Tag
   const min = tag?.writeMin ?? 0;
   const max = tag?.writeMax ?? (tag?.unit === '%' ? 100 : 100);
   switch (type) {
-    case 'numericCard': return { ...base, type, alarm: null, showTimestamp: true };
+    case 'numericCard': return { ...base, type, icon: suggestIcon(tag), alarm: null, showTimestamp: true };
     case 'gauge': return { ...base, type, min, max, bands: suggestBands(min, max), alarm: null };
     case 'tank': return { ...base, type, min, max, alarm: null };
     case 'statusLed': return { ...base, type, onText: 'Ligado', offText: 'Parado', onColor: '#0aac23', offColor: '#6f7a80' };
