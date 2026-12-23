@@ -5,7 +5,7 @@ using MiniScada.Application.Services;
 
 namespace MiniScada.Infrastructure.Projects;
 
-/// <summary>Projeto em um arquivo JSON, com a senha do banco cifrada e uma cópia da versão anterior.</summary>
+/// <summary>Projeto em um arquivo JSON, com as senhas cifradas e uma cópia da versão anterior.</summary>
 public sealed class JsonProjectStore(string directory, ISecretProtector secrets, EventLog log) : IProjectStore
 {
     private const string Source = "Projeto";
@@ -26,7 +26,7 @@ public sealed class JsonProjectStore(string directory, ISecretProtector secrets,
                     project = await JsonSerializer.DeserializeAsync<ScadaProject>(stream, Indented);
                 if (project is null) throw new JsonException("Arquivo vazio.");
                 if (path == Backup) log.Warning(Source, "O projeto foi recuperado da cópia de segurança.");
-                return WithPassword(project, Decrypt(project.Database.External.Password));
+                return WithPasswords(project, Decrypt(project.Database.External.Password, "do banco"), Decrypt(project.Email.Password, "do e-mail"));
             }
             catch (JsonException ex)
             {
@@ -42,8 +42,7 @@ public sealed class JsonProjectStore(string directory, ISecretProtector secrets,
     public async Task SaveAsync(ScadaProject project)
     {
         Directory.CreateDirectory(directory);
-        var password = project.Database.External.Password;
-        var json = JsonSerializer.SerializeToUtf8Bytes(WithPassword(project, password.Length > 0 ? secrets.Protect(password) : ""), Indented);
+        var json = JsonSerializer.SerializeToUtf8Bytes(WithPasswords(project, Encrypt(project.Database.External.Password), Encrypt(project.Email.Password)), Indented);
 
         // Grava ao lado e troca de uma vez: uma queda de energia não deixa o arquivo pela metade.
         var temp = _file + ".tmp";
@@ -56,19 +55,22 @@ public sealed class JsonProjectStore(string directory, ISecretProtector secrets,
         else File.Move(temp, _file);
     }
 
-    private string Decrypt(string cipher)
+    private string Encrypt(string plain) => plain.Length > 0 ? secrets.Protect(plain) : "";
+
+    private string Decrypt(string cipher, string owner)
     {
         if (cipher.Length == 0) return "";
         try { return secrets.Unprotect(cipher); }
         catch (Exception ex) when (ex is CryptographicException or FormatException)
         {
-            log.Warning(Source, "A senha do banco foi cifrada em outro usuário ou computador. Digite-a de novo em Configurações.");
+            log.Warning(Source, $"A senha {owner} foi cifrada em outro usuário ou computador. Digite-a de novo.");
             return "";
         }
     }
 
-    private static ScadaProject WithPassword(ScadaProject project, string password) => project with
+    private static ScadaProject WithPasswords(ScadaProject project, string database, string email) => project with
     {
-        Database = project.Database with { External = project.Database.External with { Password = password } },
+        Database = project.Database with { External = project.Database.External with { Password = database } },
+        Email = project.Email with { Password = email },
     };
 }

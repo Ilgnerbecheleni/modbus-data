@@ -5,6 +5,7 @@
   <ItemGroup>
     <ProjectReference Include="..\MiniScada.Application\MiniScada.Application.csproj" />
     <PackageReference Include="FluentModbus" />
+    <PackageReference Include="MailKit" />
     <PackageReference Include="Dapper" />
     <PackageReference Include="Microsoft.Data.Sqlite" />
     <PackageReference Include="Microsoft.Data.SqlClient" />

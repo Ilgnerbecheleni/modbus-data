@@ -20,6 +20,10 @@ public static class MessageTypes
         public const string DbTest = "db.test";
         public const string DbPickSqliteFile = "db.pickSqliteFile";
         public const string HistorianSave = "historian.save";
+        public const string AlertSaveEmail = "alert.saveEmail";
+        public const string AlertTestEmail = "alert.testEmail";
+        public const string AlertSaveRule = "alert.saveRule";
+        public const string AlertDeleteRule = "alert.deleteRule";
         public const string AuditList = "audit.list";
         public const string DemoLoad = "demo.load";
     }
@@ -29,6 +33,7 @@ public static class MessageTypes
     {
         public const string TagValues = "tag.values";
         public const string ConnectionStatus = "connection.status";
+        public const string AlertStatus = "alert.status";
         public const string LogEntry = "log.entry";
         public const string HistorianStatus = "historian.status";
     }

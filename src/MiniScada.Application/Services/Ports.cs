@@ -1,3 +1,4 @@
+using MiniScada.Domain.Alerts;
 using MiniScada.Domain.Dashboards;
 using MiniScada.Domain.Modbus;
 using MiniScada.Domain.Storage;
@@ -13,6 +14,8 @@ public sealed record ScadaProject
     public IReadOnlyList<DashboardLayout> Dashboards { get; init; } = [];
     public DbConfig Database { get; init; } = new();
     public HistorianConfig Historian { get; init; } = new();
+    public EmailConfig Email { get; init; } = new();
+    public IReadOnlyList<AlertRule> AlertRules { get; init; } = [];
 }
 
 /// <summary>Guarda o projeto entre uma execução e outra.</summary>

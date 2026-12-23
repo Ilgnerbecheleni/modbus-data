@@ -4,6 +4,7 @@
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup Label="Infrastructure">
+    <PackageVersion Include="MailKit" Version="5.2.0" />
     <PackageVersion Include="FluentModbus" Version="5.3.2" />
     <PackageVersion Include="Dapper" Version="2.1.100" />
     <PackageVersion Include="Microsoft.Data.Sqlite" Version="10.0.16" />

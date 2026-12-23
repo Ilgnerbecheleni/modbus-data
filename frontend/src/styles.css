@@ -39,7 +39,7 @@
 @utility field {
   @apply h-9 w-full rounded-md border border-line bg-bg px-2.5 text-ink outline-none placeholder:text-ink3 focus:border-accent disabled:opacity-50;
 }
-input[aria-invalid='true'], select[aria-invalid='true'] { border-color: var(--crit); }
+input[aria-invalid='true'], select[aria-invalid='true'], textarea[aria-invalid='true'] { border-color: var(--crit); }
 
 /* Grade */
 .grid-stack-item-content { overflow: visible !important; }
